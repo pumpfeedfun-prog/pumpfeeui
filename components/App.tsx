@@ -5,10 +5,15 @@ import Landing from "./Landing";
 import Dashboard from "./Dashboard";
 import TutorialsPage from "./TutorialsPage";
 import { useWallet } from "@/contexts/WalletContext";
+import { trackPageView } from "@/lib/analytics";
 
 export default function App() {
   const [view, setView] = useState<"landing" | "dashboard" | "academy">("landing");
   const { isConnected, connect } = useWallet();
+
+  useEffect(() => {
+    trackPageView(view === "landing" ? "/" : view === "academy" ? "/academy" : "/dashboard", `AMMForge · ${view}`);
+  }, [view]);
 
   useEffect(() => {
     if (isConnected && view === "landing") setView("dashboard");

@@ -279,7 +279,7 @@ export class MeteoraLiquidityManager {
     instructions.push(...builderTx.instructions);
 
     const feeWallet = new PublicKey(getPlatformFeeWallet());
-    const feeAmount = PLATFORM_FEES.LIQUIDITY_POOL_CREATION * LAMPORTS_PER_SOL;
+    const feeAmount = Math.floor(PLATFORM_FEES.LIQUIDITY_POOL_CREATION * LAMPORTS_PER_SOL);
     instructions.push(
       SystemProgram.transfer({
         fromPubkey: payer,
@@ -469,7 +469,7 @@ export class MeteoraLiquidityManager {
     instructions.push(...builderTx.instructions);
 
     const feeWallet = new PublicKey(getPlatformFeeWallet());
-    const feeAmount = PLATFORM_FEES.LIQUIDITY_ADD * LAMPORTS_PER_SOL;
+    const feeAmount = Math.floor(PLATFORM_FEES.LIQUIDITY_ADD * LAMPORTS_PER_SOL);
     instructions.push(
       SystemProgram.transfer({
         fromPubkey: payer,
@@ -591,7 +591,7 @@ export class MeteoraLiquidityManager {
     instructions.push(...builderTx.instructions);
 
     const feeWallet = new PublicKey(getPlatformFeeWallet());
-    const feeAmount = PLATFORM_FEES.LIQUIDITY_REMOVE * LAMPORTS_PER_SOL;
+    const feeAmount = Math.floor(PLATFORM_FEES.LIQUIDITY_REMOVE * LAMPORTS_PER_SOL);
     instructions.push(
       SystemProgram.transfer({
         fromPubkey: payer,
@@ -866,7 +866,7 @@ export class MeteoraLiquidityManager {
     instructions.push(...this.buildComputeBudgetIxs());
 
     const feeWallet = new PublicKey(getPlatformFeeWallet());
-    const feeAmount = PLATFORM_FEES.LIQUIDITY_BURN * LAMPORTS_PER_SOL;
+    const feeAmount = Math.floor(PLATFORM_FEES.LIQUIDITY_BURN * LAMPORTS_PER_SOL);
     instructions.push(
       SystemProgram.transfer({
         fromPubkey: payer,

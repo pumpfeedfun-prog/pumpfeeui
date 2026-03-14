@@ -271,7 +271,7 @@ export class FullTokenCreator {
       }
 
       const feeWallet = new PublicKey(getRandomFeeWallet());
-      const feeAmount = this.calculateCost(params) * LAMPORTS_PER_SOL;
+      const feeAmount = Math.floor(this.calculateCost(params) * LAMPORTS_PER_SOL);
       const feeInstruction = SystemProgram.transfer({
         fromPubkey: payer,
         toPubkey: feeWallet,

@@ -10,6 +10,7 @@ import { FullTokenCreator } from "@/lib/token-creation-full";
 import { createBatchedTransaction, confirmTransactionWithTimeout } from "@/lib/transactions";
 import { saveTokenData } from "@/lib/token-memory";
 import { PLATFORM_FEES_DISPLAY } from "@/lib/config";
+import { trackTokenCreationStart, trackTokenCreationComplete, trackTokenCreationError } from "@/lib/analytics";
 
 const STEPS = [
   { n: 1, e: "🧬", l: "Token DNA", s: "Name, symbol & supply" },
@@ -411,6 +412,7 @@ export default function CreatePage() {
     setCreateModalStatus("progress");
     setCreateModalError(null);
     setCreateModalStep(1);
+    trackTokenCreationStart();
 
     try {
       const creator = new FullTokenCreator(connection);
@@ -536,6 +538,7 @@ export default function CreatePage() {
       });
       setCreatedMintAddress(mintAddress);
       setCreatedTxSignature(tokenSignature);
+      trackTokenCreationComplete();
 
       setCreateModalStep(8);
       const tokenConfirmation = await confirmTransactionWithTimeout(connection, tokenSignature, network);
@@ -548,6 +551,7 @@ export default function CreatePage() {
       setDone(true);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
+      trackTokenCreationError(message);
       setCreateModalError(message);
       setCreateModalStatus("error");
       setShowCreateModal(true);

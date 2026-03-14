@@ -9,6 +9,7 @@ import { useNetwork } from "@/contexts/NetworkContext";
 import { jupiterClient } from "@/lib/jupiter";
 import { confirmTransactionWithTimeout } from "@/lib/transactions";
 import { getLastCreatedMint } from "@/lib/token-memory";
+import { trackSwapStart, trackSwapComplete, trackSwapError } from "@/lib/analytics";
 
 const SOL_MINT = "So11111111111111111111111111111111111111112";
 const USDC_MAINNET = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -305,6 +306,7 @@ export default function SwapPage() {
     setShowModal(true);
     setModalStatus("progress");
     setModalError(null);
+    trackSwapStart();
     try {
       const amountRaw = Math.floor(amount * Math.pow(10, fromDecimals));
       const slippageBps = Math.round(parseFloat(slippage) * 100) || 50;
@@ -325,6 +327,7 @@ export default function SwapPage() {
       const signature = await signAndSendTransaction(transaction);
       if (!signature) throw new Error("Transaction not sent.");
       await confirmTransactionWithTimeout(connection, signature, network);
+      trackSwapComplete();
       setModalStatus("success");
       setModalMessage(`Swapped ${fromAmount} ${labelForMint(fromMint)} for ~${toAmount} ${labelForMint(toMint)}.`);
       setModalSolscanTxUrl(getSolscanTxUrl(signature, network));
@@ -332,8 +335,10 @@ export default function SwapPage() {
       setToAmount("");
       fetchBalances();
     } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      trackSwapError(msg);
       setModalStatus("error");
-      setModalError(err instanceof Error ? err.message : String(err));
+      setModalError(msg);
     } finally {
       setIsSwapping(false);
     }

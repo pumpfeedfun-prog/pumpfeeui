@@ -10,6 +10,7 @@ import SwapPage from "./SwapPage";
 import PortfolioPage from "./PortfolioPage";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useWallet } from "@/contexts/WalletContext";
+import { trackTabChange } from "@/lib/analytics";
 
 interface DashboardProps {
   onHome: () => void;
@@ -48,6 +49,7 @@ export default function Dashboard({ onHome }: DashboardProps) {
   const onNav = useCallback(
     (id: PageId) => {
       setPage(id);
+      trackTabChange(id);
       if (isMobile) setSidebarOpen(false);
     },
     [isMobile]

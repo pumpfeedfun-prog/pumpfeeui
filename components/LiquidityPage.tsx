@@ -20,6 +20,14 @@ import {
 } from "@/lib/pool-memory";
 import { fetchWalletPools, type WalletPool } from "@/lib/fetch-wallet-pools";
 import { CpAmm } from "@meteora-ag/cp-amm-sdk";
+import {
+  trackLiquidityPoolInitialize,
+  trackLiquidityAdd,
+  trackLiquidityRemove,
+  trackLiquidityLock,
+  trackLiquidityClaim,
+  trackLiquidityBurn,
+} from "@/lib/analytics";
 
 function formatAmountNoTrailingZeros(value: string): string {
   return value.replace(/\.?0+$/, "");
@@ -1320,6 +1328,7 @@ export default function LiquidityPage() {
         lastAction: "Pool initialized",
       };
       savePoolData(poolData);
+      trackLiquidityPoolInitialize();
 
       setModalStatus("success");
       setModalMessage("Pool initialized and saved. Use this address to add or manage liquidity.");
@@ -1401,6 +1410,7 @@ export default function LiquidityPage() {
       if (!signature) throw new Error("Transaction signature not received");
       const confirmation = await confirmTransactionWithTimeout(connection, signature, network);
       if (confirmation.value.err) throw new Error(`Transaction failed: ${JSON.stringify(confirmation.value.err)}`);
+      trackLiquidityAdd();
       setModalStatus("success");
       setModalMessage("Liquidity added successfully.");
       setModalSuccessItems([{ label: "Position NFT", value: positionMintVal, explorerUrl: getSolscanAccountUrl(positionMintVal, network) }]);
@@ -1438,6 +1448,7 @@ export default function LiquidityPage() {
       if (!signature) throw new Error("Transaction signature not received");
       const confirmation = await confirmTransactionWithTimeout(connection, signature, network);
       if (confirmation.value.err) throw new Error(`Transaction failed: ${JSON.stringify(confirmation.value.err)}`);
+      trackLiquidityRemove();
       setModalStatus("success");
       setModalMessage(`Removed ${removePercentage}% liquidity.`);
       setModalSuccessItems([]);
@@ -1475,6 +1486,7 @@ export default function LiquidityPage() {
       if (!signature) throw new Error("Transaction signature not received");
       const confirmation = await confirmTransactionWithTimeout(connection, signature, network);
       if (confirmation.value.err) throw new Error(`Transaction failed: ${JSON.stringify(confirmation.value.err)}`);
+      trackLiquidityBurn();
       setModalStatus("success");
       setModalMessage("LP position burned. Liquidity remains in pool forever.");
       setModalSuccessItems([]);
@@ -1512,6 +1524,7 @@ export default function LiquidityPage() {
       if (!signature) throw new Error("Transaction signature not received");
       const confirmation = await confirmTransactionWithTimeout(connection, signature, network);
       if (confirmation.value.err) throw new Error(`Transaction failed: ${JSON.stringify(confirmation.value.err)}`);
+      trackLiquidityLock();
       setModalStatus("success");
       setModalMessage("Liquidity locked permanently. You can claim fees anytime.");
       setModalSuccessItems([]);
@@ -1543,6 +1556,7 @@ export default function LiquidityPage() {
       if (!signature) throw new Error("Transaction signature not received");
       const confirmation = await confirmTransactionWithTimeout(connection, signature, network);
       if (confirmation.value.err) throw new Error(`Transaction failed: ${JSON.stringify(confirmation.value.err)}`);
+      trackLiquidityClaim();
       setModalStatus("success");
       setModalMessage("Fees claimed successfully.");
       setModalSuccessItems([]);

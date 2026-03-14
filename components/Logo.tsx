@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { useNetwork } from "@/contexts/NetworkContext";
 
 interface LogoProps {
@@ -7,24 +8,19 @@ interface LogoProps {
 export default function Logo({ size = 30 }: LogoProps) {
   const { isDevnet } = useNetwork();
   const dotColor = isDevnet ? "#ffffff" : "#FF8C42";
+  const iconSize = Math.round(size * 1.2);
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      <div style={{ position: "relative", width: size * 1.2, height: size * 1.2, flexShrink: 0 }}>
-        <div
-          style={{
-            width: "100%",
-            height: "100%",
-            borderRadius: 12,
-            background: "linear-gradient(135deg,#FF6420,#FF2D55)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            boxShadow: "0 0 24px rgba(255,100,32,0.5), inset 0 1px 0 rgba(255,255,255,0.2)",
-            fontSize: size * 0.52,
-          }}
-        >
-          ⚒️
-        </div>
+      <div style={{ position: "relative", width: iconSize, height: iconSize, flexShrink: 0, borderRadius: 12, overflow: "hidden" }}>
+        <Image
+          src="/logo.svg"
+          alt="AMMForge"
+          width={iconSize}
+          height={iconSize}
+          style={{ width: iconSize, height: iconSize, objectFit: "contain" }}
+          priority
+          unoptimized
+        />
       </div>
       <div
         className="exo"
