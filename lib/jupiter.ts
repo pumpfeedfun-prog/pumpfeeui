@@ -5,6 +5,7 @@ import {
   TransactionMessage,
   SystemProgram,
   LAMPORTS_PER_SOL,
+  type AddressLookupTableAccount,
 } from "@solana/web3.js";
 import { getJupiterApiUrl, getJupiterApiKey, getPlatformFeeWallet, PLATFORM_FEES } from "@/lib/config";
 import { Buffer } from "buffer";
@@ -52,7 +53,6 @@ export class JupiterClient {
     swapAmountInSol: number,
     connection: Connection
   ): Promise<VersionedTransaction> {
-    const { AddressLookupTableAccount } = await import("@solana/web3.js");
     const lookupTables: AddressLookupTableAccount[] = [];
     if (transaction.message.addressTableLookups?.length) {
       for (const lookup of transaction.message.addressTableLookups) {

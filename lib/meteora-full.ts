@@ -9,6 +9,7 @@ import {
 } from "@solana/web3.js";
 import {
   getMint,
+  type Mint,
   TOKEN_PROGRAM_ID,
   TOKEN_2022_PROGRAM_ID,
   getAssociatedTokenAddressSync,
@@ -68,7 +69,7 @@ interface TokenMetadata {
   mint: PublicKey;
   programId: PublicKey;
   decimals: number;
-  mintInfo: unknown;
+  mintInfo: Mint;
   symbol?: string;
   name?: string;
 }

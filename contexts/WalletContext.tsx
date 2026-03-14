@@ -35,7 +35,7 @@ function createNetworkConfig() {
     networks: [
       { ...solana, rpcUrls: { default: { http: [getRpcUrl("mainnet-beta")] as [string, ...string[]] } } },
       { ...solanaDevnet, rpcUrls: { default: { http: [getRpcUrl("devnet")] as [string, ...string[]] } } },
-    ] as unknown as readonly unknown[],
+    ] as [typeof solana & { rpcUrls: { default: { http: [string, ...string[]] } } }, typeof solanaDevnet & { rpcUrls: { default: { http: [string, ...string[]] } } }],
     defaultNetwork: { ...solana, rpcUrls: { default: { http: [getRpcUrl("mainnet-beta")] as [string, ...string[]] } } },
     projectId,
     metadata: {
