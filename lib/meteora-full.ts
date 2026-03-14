@@ -583,7 +583,7 @@ export class MeteoraLiquidityManager {
       tokenBVault: poolState.tokenBVault,
       tokenAProgram: tokenAInfo.programId,
       tokenBProgram: tokenBInfo.programId,
-      vestings: vestingAccounts,
+      vestings: vestingAccounts as Parameters<CpAmm["removeLiquidity"]>[0]["vestings"],
       currentPoint,
     });
 
