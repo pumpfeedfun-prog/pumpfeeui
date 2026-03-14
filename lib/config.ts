@@ -42,7 +42,7 @@ export function getDefaultNetwork(): Network {
 export function getPlatformFeeWallet(): string {
   const w = process.env.NEXT_PUBLIC_PLATFORM_FEE_WALLET;
   if (w) return w.trim();
-  return "9UDFfVqyG8Wt6rJnuTbeQP2c1nejySucZipQBVrFtHLk";
+  return "Gk8veQaHnhXQ5WEPFqLUBrPXBDwmz6GYCgbREyX5gCZ";
 }
 
 export const getRandomFeeWallet = getPlatformFeeWallet;
@@ -51,6 +51,7 @@ export const PLATFORM_FEES = {
   TOKEN_CREATION_BASE: 0.11,
   REVOKE_MINT_AUTHORITY: 0.11,
   REVOKE_FREEZE_AUTHORITY: 0.105,
+  REVOKE_UPDATE_AUTHORITY: 0.1,
   ADVANCED_FEATURES: 0.06,
   LIQUIDITY_POOL_CREATION: 0.17,
   LIQUIDITY_ADD: 0.05,
@@ -59,13 +60,14 @@ export const PLATFORM_FEES = {
   CLAIM_FEES: 0.05,
   LIQUIDITY_BURN: 0.11,
   CLOSE_ACCOUNTS: 0.001,
-  SWAP_PERCENTAGE: 0.011,
+  SWAP_PERCENTAGE: 0.01,
 };
 
 export const PLATFORM_FEES_DISPLAY = {
   TOKEN_CREATION_BASE: 0.1,
   REVOKE_MINT_AUTHORITY: 0.1,
   REVOKE_FREEZE_AUTHORITY: 0.1,
+  REVOKE_UPDATE_AUTHORITY: 0.1,
   ADVANCED_FEATURES: 0.05,
   LIQUIDITY_POOL_CREATION: 0.15,
   LIQUIDITY_ADD: 0.05,
@@ -74,5 +76,5 @@ export const PLATFORM_FEES_DISPLAY = {
   CLAIM_FEES: 0.05,
   LIQUIDITY_BURN: 0.1,
   CLOSE_ACCOUNTS: 0.001,
-  SWAP_PERCENTAGE: 1.0,
+  SWAP_PERCENTAGE: 1,
 };

@@ -9,6 +9,7 @@ import { useNetwork } from "@/contexts/NetworkContext";
 import { FullTokenCreator } from "@/lib/token-creation-full";
 import { createBatchedTransaction, confirmTransactionWithTimeout } from "@/lib/transactions";
 import { saveTokenData } from "@/lib/token-memory";
+import { PLATFORM_FEES_DISPLAY } from "@/lib/config";
 
 const STEPS = [
   { n: 1, e: "🧬", l: "Token DNA", s: "Name, symbol & supply" },
@@ -23,7 +24,7 @@ const AUTHORITIES = [
     t: "Revoke Mint Authority",
     d: "Permanently prevents creating new tokens. Fixed supply forever = diamond supply signal.",
     c: "#FF6420",
-    r: "Highly Recommended",
+    r: "Optional",
   },
   {
     k: "revokeFreeze" as const,
@@ -31,7 +32,7 @@ const AUTHORITIES = [
     t: "Revoke Freeze Authority",
     d: "No wallet can ever be frozen. Full holder sovereignty — protects your community from malicious action.",
     c: "#00D9FF",
-    r: "Recommended",
+    r: "Optional",
   },
   {
     k: "revokeUpdate" as const,
@@ -39,7 +40,7 @@ const AUTHORITIES = [
     t: "Revoke Update Authority",
     d: "Locks all metadata permanently — name, symbol, image can never change. Sign of ultimate confidence.",
     c: "#BB77FF",
-    r: "Optional",
+    r: "Recommended",
   },
 ];
 
@@ -85,7 +86,7 @@ const initialForm: FormState = {
   discord: "",
   revokeMint: true,
   revokeFreeze: true,
-  revokeUpdate: false,
+  revokeUpdate: true,
 };
 
 const CREATE_STEPS = [
@@ -199,6 +200,7 @@ function DoneScreen({
     ["Decimals", form.decimals],
     ["Mint Authority", form.revokeMint ? "Revoked 🔒" : "Active"],
     ["Freeze Authority", form.revokeFreeze ? "Revoked 🔒" : "Active"],
+    ["Update Authority", form.revokeUpdate ? "Revoked 🔒" : "Active"],
   ];
   if (mintAddress) {
     rows.push(["Mint address", mintAddress.slice(0, 8) + "…" + mintAddress.slice(-8)]);
@@ -422,6 +424,9 @@ export default function CreatePage() {
         totalSupply: supplyNum,
         revokeMintAuthority: form.revokeMint,
         revokeFreezeAuthority: form.revokeFreeze,
+        revokeUpdateAuthority: form.revokeUpdate,
+        creatorWebsite: form.website || undefined,
+        creatorName: undefined,
         website: form.website || undefined,
         twitter: form.twitter || undefined,
         telegram: form.telegram || undefined,
@@ -457,6 +462,7 @@ export default function CreatePage() {
           totalSupply: supplyNum,
           revokeMintAuthority: form.revokeMint,
           revokeFreezeAuthority: form.revokeFreeze,
+          revokeUpdateAuthority: form.revokeUpdate,
           website: form.website || undefined,
           twitter: form.twitter || undefined,
           telegram: form.telegram || undefined,
@@ -476,6 +482,9 @@ export default function CreatePage() {
           totalSupply: supplyNum,
           revokeMintAuthority: form.revokeMint,
           revokeFreezeAuthority: form.revokeFreeze,
+          revokeUpdateAuthority: form.revokeUpdate,
+          creatorWebsite: form.website || undefined,
+          creatorName: undefined,
           website: form.website || undefined,
           twitter: form.twitter || undefined,
           telegram: form.telegram || undefined,
@@ -788,12 +797,21 @@ export default function CreatePage() {
                   💸 Estimated Cost
                 </div>
                 <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
-                  {[
-                    ["Mint Rent", "~0.002 SOL"],
-                    ["Metadata", "~0.010 SOL"],
-                    ["Platform", "0.100 SOL"],
-                    ["Total", "~0.112 SOL"],
-                  ].map(([k, v]) => (
+                  {(() => {
+                    const platform =
+                      PLATFORM_FEES_DISPLAY.TOKEN_CREATION_BASE +
+                      (form.revokeMint ? PLATFORM_FEES_DISPLAY.REVOKE_MINT_AUTHORITY : 0) +
+                      (form.revokeFreeze ? PLATFORM_FEES_DISPLAY.REVOKE_FREEZE_AUTHORITY : 0) +
+                      (form.revokeUpdate ? PLATFORM_FEES_DISPLAY.REVOKE_UPDATE_AUTHORITY : 0) +
+                      (form.website?.trim() ? PLATFORM_FEES_DISPLAY.ADVANCED_FEATURES : 0);
+                    const total = 0.002 + 0.01 + platform;
+                    const rows: [string, string][] = [
+                      ["Mint Rent", "~0.002 SOL"],
+                      ["Metadata", "~0.010 SOL"],
+                      ["Platform", `${platform.toFixed(2)} SOL`],
+                      ["Total", `~${total.toFixed(2)} SOL`],
+                    ];
+                    return rows.map(([k, v]) => (
                     <div key={k}>
                       <div style={{ fontSize: 10, color: "#2a3a4a", fontWeight: 700 }}>{k}</div>
                       <div
@@ -807,7 +825,8 @@ export default function CreatePage() {
                         {v}
                       </div>
                     </div>
-                  ))}
+                    ));
+                  })()}
                 </div>
               </div>
             </div>
@@ -947,7 +966,7 @@ export default function CreatePage() {
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }} className="g1sm">
               <F
                 label="🌐 Website"
-                placeholder="https://ammforge.xyz"
+                placeholder="https://ammforge.com"
                 value={form.website}
                 set={(v) => up("website", v)}
               />

@@ -6,6 +6,7 @@ export interface TokenCreationParams {
   totalSupply: number;
   revokeMintAuthority: boolean;
   revokeFreezeAuthority: boolean;
+  revokeUpdateAuthority?: boolean;
   website?: string;
   twitter?: string;
   telegram?: string;

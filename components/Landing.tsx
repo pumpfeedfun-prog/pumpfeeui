@@ -29,9 +29,9 @@ export default function Landing({ onApp, onOpenAcademy }: LandingProps) {
     }
   };
 
-  const openDocs = () => {
+  const openExternal = (url: string) => {
     if (typeof window === "undefined") return;
-    window.open("https://docs.ammforge.xyz", "_blank", "noopener,noreferrer");
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   useEffect(() => {
@@ -92,11 +92,10 @@ export default function Landing({ onApp, onOpenAcademy }: LandingProps) {
             ))}
           </div>
           <div style={{ display: "flex", gap: 10 }}>
-            {/* Contact button replaces Docs; opens contact section */}
             <button
               className="btn-ghost hsm"
               style={{ padding: "9px 18px" }}
-              onClick={() => scrollToSection("landing-contact")}
+              onClick={() => openExternal("https://t.me/AMMForge")}
             >
               ✉️ Contact us
             </button>
@@ -730,9 +729,17 @@ export default function Landing({ onApp, onOpenAcademy }: LandingProps) {
         >
           <Logo size={24} />
           <div style={{ display: "flex", gap: 26, flexWrap: "wrap" }}>
-            {["Features", "Academy", "Docs", "Twitter", "Discord", "Terms", "Privacy"].map((l) => (
+            {[
+              { label: "Features", onClick: () => scrollToSection("landing-features") },
+              { label: "Academy", onClick: () => scrollToSection("landing-academy") },
+              { label: "GitHub", onClick: () => openExternal("https://github.com/ammforge-ui/AMMforge") },
+              { label: "Twitter", onClick: () => openExternal("https://x.com/AMMForge") },
+              { label: "Contact", onClick: () => openExternal("https://t.me/AMMForge") },
+              { label: "Terms", onClick: () => scrollToSection("landing-faq") },
+              { label: "Privacy", onClick: () => scrollToSection("landing-faq") },
+            ].map(({ label, onClick }) => (
               <span
-                key={l}
+                key={label}
                 style={{
                   fontSize: 12.5,
                   fontWeight: 700,
@@ -742,21 +749,14 @@ export default function Landing({ onApp, onOpenAcademy }: LandingProps) {
                 }}
                 onMouseEnter={(e) => (e.currentTarget.style.color = "#FF8C42")}
                 onMouseLeave={(e) => (e.currentTarget.style.color = "#4a5a6a")}
-                onClick={() => {
-                  if (l === "Features") scrollToSection("landing-features");
-                  else if (l === "Academy") scrollToSection("landing-academy");
-                  else if (l === "Docs") openDocs();
-                  else if (l === "Terms") scrollToSection("landing-faq");
-                  else if (l === "Privacy") scrollToSection("landing-faq");
-                  // Twitter / Discord intentionally left as non-functional per requirements
-                }}
+                onClick={onClick}
               >
-                {l}
+                {label}
               </span>
             ))}
           </div>
           <div style={{ fontSize: 12, color: "#2a3a4a", fontWeight: 700 }}>
-            © 2026 AMMForge · ammforge.xyz · Built on Solana ◎
+            © 2026 AMMForge · ammforge.com · Built on Solana ◎
           </div>
         </div>
       </footer>

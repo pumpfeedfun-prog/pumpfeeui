@@ -41,8 +41,8 @@ function createNetworkConfig() {
     metadata: {
       name: "AMMForge",
       description: "Create tokens, forge liquidity, and swap on Solana",
-      url: typeof window !== "undefined" ? window.location.origin : "https://ammforge.xyz",
-      icons: typeof window !== "undefined" ? [`${window.location.origin}/favicon.ico`] : ["https://ammforge.xyz/favicon.ico"],
+      url: typeof window !== "undefined" ? window.location.origin : "https://ammforge.com",
+      icons: typeof window !== "undefined" ? [`${window.location.origin}/favicon.ico`] : ["https://ammforge.com/favicon.ico"],
     },
   };
 }

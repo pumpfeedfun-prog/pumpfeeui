@@ -29,6 +29,8 @@ const TOKEN_METADATA_PROGRAM_ID = new PublicKey(
 );
 
 let cachedCreateMetadataInstruction: ((...args: unknown[]) => TransactionInstruction) | null = null;
+type UpdateMetadataV2Fn = (accounts: { metadata: PublicKey; updateAuthority: PublicKey }, args: unknown, programId?: PublicKey) => TransactionInstruction;
+let cachedUpdateMetadataV2Instruction: UpdateMetadataV2Fn | null = null;
 
 async function getCreateMetadataInstruction(): Promise<
   (args: unknown, args2: unknown) => TransactionInstruction
@@ -54,6 +56,20 @@ async function getCreateMetadataInstruction(): Promise<
   }
 }
 
+async function getUpdateMetadataAccountV2Instruction(): Promise<UpdateMetadataV2Fn> {
+  if (cachedUpdateMetadataV2Instruction) return cachedUpdateMetadataV2Instruction;
+  try {
+    const mod = await import("@metaplex-foundation/mpl-token-metadata/dist/src/generated/instructions/UpdateMetadataAccountV2");
+    const fn = (mod as { createUpdateMetadataAccountV2Instruction?: UpdateMetadataV2Fn }).createUpdateMetadataAccountV2Instruction;
+    if (!fn) throw new Error("Metaplex createUpdateMetadataAccountV2Instruction not found");
+    cachedUpdateMetadataV2Instruction = fn;
+    return fn;
+  } catch (e) {
+    console.error("Error loading Metaplex UpdateMetadataAccountV2:", e);
+    throw new Error("Failed to load Metaplex createUpdateMetadataAccountV2Instruction");
+  }
+}
+
 export class FullTokenCreator {
   private connection: Connection;
 
@@ -65,6 +81,7 @@ export class FullTokenCreator {
     let fee = PLATFORM_FEES.TOKEN_CREATION_BASE;
     if (params.revokeMintAuthority) fee += PLATFORM_FEES.REVOKE_MINT_AUTHORITY;
     if (params.revokeFreezeAuthority) fee += PLATFORM_FEES.REVOKE_FREEZE_AUTHORITY;
+    if (params.revokeUpdateAuthority) fee += PLATFORM_FEES.REVOKE_UPDATE_AUTHORITY;
     const hasAdvancedWebsite =
       params.creatorWebsite !== undefined &&
       params.creatorWebsite !== null &&
@@ -231,6 +248,26 @@ export class FullTokenCreator {
             TOKEN_PROGRAM_ID
           )
         );
+      }
+
+      if (params.revokeUpdateAuthority) {
+        const updateIx = await getUpdateMetadataAccountV2Instruction();
+        if (updateIx) {
+          instructions.push(
+            updateIx(
+              { metadata: metadataPDA, updateAuthority: payer },
+              {
+                updateMetadataAccountArgsV2: {
+                  data: null,
+                  updateAuthority: null,
+                  primarySaleHappened: null,
+                  isMutable: false,
+                },
+              },
+              TOKEN_METADATA_PROGRAM_ID
+            )
+          );
+        }
       }
 
       const feeWallet = new PublicKey(getRandomFeeWallet());
