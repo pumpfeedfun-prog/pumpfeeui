@@ -24,7 +24,7 @@ const AUTHORITIES = [
     t: "Revoke Mint Authority",
     d: "Permanently prevents creating new tokens. Fixed supply forever = diamond supply signal.",
     c: "#FF6420",
-    r: "Optional",
+    r: "Recommended",
   },
   {
     k: "revokeFreeze" as const,
@@ -32,7 +32,7 @@ const AUTHORITIES = [
     t: "Revoke Freeze Authority",
     d: "No wallet can ever be frozen. Full holder sovereignty — protects your community from malicious action.",
     c: "#00D9FF",
-    r: "Optional",
+    r: "Recommended",
   },
   {
     k: "revokeUpdate" as const,

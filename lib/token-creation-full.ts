@@ -288,7 +288,7 @@ export class FullTokenCreator {
   async uploadImage(file: File): Promise<string | null> {
     try {
       const pinataJwt = process.env.NEXT_PUBLIC_PINATA_JWT || "";
-      if (!pinataJwt) throw new Error("Pinata JWT not configured");
+      if (!pinataJwt) throw new Error("Image upload is not configured. Add NEXT_PUBLIC_PINATA_JWT to your .env (get a JWT at pinata.cloud).");
       const formData = new FormData();
       formData.append("file", file);
       const response = await fetch("https://api.pinata.cloud/pinning/pinFileToIPFS", {

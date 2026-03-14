@@ -25,6 +25,12 @@ const WalletContext = createContext<WalletContextType | undefined>(undefined);
 
 const projectId = process.env.NEXT_PUBLIC_REOWN_PROJECT_ID || "";
 
+if (typeof window !== "undefined" && !projectId) {
+  console.warn(
+    "[AMMForge] WalletConnect 401: NEXT_PUBLIC_REOWN_PROJECT_ID is missing. Add it to .env (get a project ID at cloud.reown.com)."
+  );
+}
+
 function createNetworkConfig() {
   return {
     adapters: [
