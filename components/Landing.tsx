@@ -742,7 +742,7 @@ export default function Landing({ onApp, onOpenAcademy }: LandingProps) {
               "href" in item ? (
                 <Link
                   key={item.label}
-                  href={item.href}
+                  href={item.href as string}
                   style={{
                     fontSize: 12.5,
                     fontWeight: 700,
