@@ -8,6 +8,7 @@ const PAGE_LABELS: Record<PageId, string> = {
   liquidity: "Liquidity 🌊",
   swap: "Swap 🔄",
   portfolio: "Portfolio 📈",
+  bot: "Volume Bot 🤖",
 };
 
 interface TopBarProps {

@@ -7,6 +7,7 @@ const PAGES = [
   { id: "liquidity", i: "🌊", l: "Liquidity" },
   { id: "swap", i: "🔄", l: "Swap" },
   { id: "portfolio", i: "📈", l: "Portfolio" },
+  { id: "bot", i: "🤖", l: "Volume Bot" },
 ];
 
 export type PageId = (typeof PAGES)[number]["id"];

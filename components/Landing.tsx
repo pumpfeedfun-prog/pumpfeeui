@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import BgScene from "./BgScene";
 import Logo from "./Logo";
 import MemeCoinShowcase from "./MemeCoinShowcase";
@@ -735,25 +736,43 @@ export default function Landing({ onApp, onOpenAcademy }: LandingProps) {
               { label: "GitHub", onClick: () => openExternal("https://github.com/ammforge-ui/AMMforge") },
               { label: "Twitter", onClick: () => openExternal("https://x.com/AMMForge") },
               { label: "Contact", onClick: () => openExternal("https://t.me/AMMForge") },
-              { label: "Terms", onClick: () => scrollToSection("landing-faq") },
-              { label: "Privacy", onClick: () => scrollToSection("landing-faq") },
-            ].map(({ label, onClick }) => (
-              <span
-                key={label}
-                style={{
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  color: "#4a5a6a",
-                  cursor: "pointer",
-                  transition: "color 0.2s",
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = "#FF8C42")}
-                onMouseLeave={(e) => (e.currentTarget.style.color = "#4a5a6a")}
-                onClick={onClick}
-              >
-                {label}
-              </span>
-            ))}
+              { label: "Terms", href: "/terms" },
+              { label: "Privacy", href: "/privacy" },
+            ].map((item) =>
+              "href" in item ? (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    color: "#4a5a6a",
+                    textDecoration: "none",
+                    transition: "color 0.2s",
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = "#FF8C42")}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = "#4a5a6a")}
+                >
+                  {item.label}
+                </Link>
+              ) : (
+                <span
+                  key={item.label}
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    color: "#4a5a6a",
+                    cursor: "pointer",
+                    transition: "color 0.2s",
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = "#FF8C42")}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = "#4a5a6a")}
+                  onClick={item.onClick}
+                >
+                  {item.label}
+                </span>
+              )
+            )}
           </div>
           <div style={{ fontSize: 12, color: "#2a3a4a", fontWeight: 700 }}>
             © 2026 AMMForge · ammforge.com · Built on Solana ◎

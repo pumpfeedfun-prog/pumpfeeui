@@ -8,6 +8,7 @@ import CreatePage from "./CreatePage";
 import LiquidityPage from "./LiquidityPage";
 import SwapPage from "./SwapPage";
 import PortfolioPage from "./PortfolioPage";
+import BotPage from "./BotPage";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useWallet } from "@/contexts/WalletContext";
 import { trackTabChange } from "@/lib/analytics";
@@ -21,6 +22,7 @@ const PAGES = [
   { id: "liquidity" as const, i: "🌊", l: "Liquidity" },
   { id: "swap" as const, i: "🔄", l: "Swap" },
   { id: "portfolio" as const, i: "📈", l: "Portfolio" },
+  { id: "bot" as const, i: "🤖", l: "Bot" },
 ];
 
 function renderPage(page: PageId, onNavigateToLiquidity: () => void): React.ReactNode {
@@ -33,6 +35,8 @@ function renderPage(page: PageId, onNavigateToLiquidity: () => void): React.Reac
       return <SwapPage />;
     case "portfolio":
       return <PortfolioPage onNavigateToLiquidity={onNavigateToLiquidity} />;
+    case "bot":
+      return <BotPage />;
     default:
       return <CreatePage />;
   }
