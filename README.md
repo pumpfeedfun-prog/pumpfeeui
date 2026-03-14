@@ -20,7 +20,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-For RPC, Jupiter, wallet (Reown), and token image upload (Pinata), set the environment variables described in [ENV_SETUP.md](./ENV_SETUP.md).
+For RPC, Jupiter, wallet (Reown), and token image upload (Pinata), set the environment variables described in [ENV_SETUP.md](./ENV_SETUP.md). For Vercel, add the same variables in Project → Settings → Environment Variables.
 
 ## Build
 
