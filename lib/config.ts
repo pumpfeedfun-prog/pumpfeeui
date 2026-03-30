@@ -1,6 +1,11 @@
 export type Network = "mainnet-beta" | "devnet";
 export const NETWORK_STORAGE_KEY = "ammforge_network";
 
+/** When true (default), RPC/Jupiter use same-origin /api/* proxies; secrets stay on the server. Set NEXT_PUBLIC_USE_API_PROXY=false to use legacy NEXT_PUBLIC_* URLs in the browser (not recommended for production). */
+export function useApiProxy(): boolean {
+  return process.env.NEXT_PUBLIC_USE_API_PROXY !== "false";
+}
+
 function extractApiKey(value: string | undefined): string | null {
   if (!value) return null;
   const m = value.match(/[?&]api-key=([^&]+)/);
@@ -8,7 +13,16 @@ function extractApiKey(value: string | undefined): string | null {
   return value.trim();
 }
 
-export function getRpcUrl(network: Network): string {
+function getAppOrigin(): string {
+  if (typeof window !== "undefined") return window.location.origin;
+  const u = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+  if (u) return u;
+  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
+  return "";
+}
+
+/** Direct Helius/public RPC URLs (exposes keys if NEXT_PUBLIC_* — only when proxy is off or fallback). */
+export function getDirectRpcUrl(network: Network): string {
   if (network === "devnet") {
     const k = extractApiKey(process.env.NEXT_PUBLIC_HELIUS_API_KEY_DEVNET);
     if (k) return "https://devnet.helius-rpc.com/?api-key=" + k;
@@ -23,11 +37,26 @@ export function getRpcUrl(network: Network): string {
   return process.env.NEXT_PUBLIC_RPC_URL_MAINNET || "https://api.mainnet-beta.solana.com";
 }
 
+export function getRpcUrl(network: Network): string {
+  if (useApiProxy()) {
+    const origin = getAppOrigin();
+    if (origin) {
+      return `${origin}/api/rpc?network=${encodeURIComponent(network)}`;
+    }
+  }
+  return getDirectRpcUrl(network);
+}
+
 export function getJupiterApiUrl(): string {
+  if (useApiProxy()) {
+    const origin = getAppOrigin();
+    if (origin) return `${origin}/api/jupiter`;
+  }
   return process.env.NEXT_PUBLIC_JUPITER_ULTRA_ENDPOINT || "https://api.jup.ag";
 }
 
 export function getJupiterApiKey(): string | undefined {
+  if (useApiProxy()) return undefined;
   return process.env.NEXT_PUBLIC_JUPITER_API_KEY;
 }
 

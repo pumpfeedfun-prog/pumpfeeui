@@ -97,7 +97,7 @@ export class JupiterClient {
       if (response.status === 401) {
         errorMessage = this.apiKey
           ? "Jupiter API key is invalid or expired."
-          : "Jupiter API key is missing. Set NEXT_PUBLIC_JUPITER_API_KEY in .env";
+          : "Jupiter API key is missing. Set JUPITER_API_KEY in Vercel (server) or enable API proxy with keys on the server.";
       }
       try {
         const errorJson = JSON.parse(errorText) as { message?: string };

@@ -287,18 +287,19 @@ export class FullTokenCreator {
 
   async uploadImage(file: File): Promise<string | null> {
     try {
-      const pinataJwt = process.env.NEXT_PUBLIC_PINATA_JWT || "";
-      if (!pinataJwt) throw new Error("Image upload is not configured. Add NEXT_PUBLIC_PINATA_JWT to your .env (get a JWT at pinata.cloud).");
       const formData = new FormData();
       formData.append("file", file);
-      const response = await fetch("https://api.pinata.cloud/pinning/pinFileToIPFS", {
+      const response = await fetch("/api/pinata/pin-file", {
         method: "POST",
-        headers: { Authorization: `Bearer ${pinataJwt}` },
         body: formData,
       });
       if (!response.ok) {
         const err = await response.json().catch(() => ({ error: "Upload failed" }));
-        throw new Error((err as { error?: string }).error || "Failed to upload image");
+        const msg = (err as { error?: string }).error || response.statusText;
+        if (response.status === 503) {
+          throw new Error("Image upload is not configured on the server. Set PINATA_JWT in Vercel environment variables.");
+        }
+        throw new Error(msg || "Failed to upload image");
       }
       const data = (await response.json()) as { IpfsHash: string };
       return `https://gateway.pinata.cloud/ipfs/${data.IpfsHash}`;
@@ -313,8 +314,6 @@ export class FullTokenCreator {
     imageUri?: string
   ): Promise<string | null> {
     try {
-      const pinataJwt = process.env.NEXT_PUBLIC_PINATA_JWT || "";
-      if (!pinataJwt) return null;
       const metadata = {
         name: params.name,
         symbol: params.symbol,
@@ -327,15 +326,13 @@ export class FullTokenCreator {
           telegram: params.telegram || "",
         },
       };
-      const response = await fetch("https://api.pinata.cloud/pinning/pinJSONToIPFS", {
+      const response = await fetch("/api/pinata/pin-json", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${pinataJwt}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(metadata),
       });
       if (!response.ok) {
+        if (response.status === 503) return null;
         const err = await response.json().catch(() => ({ error: "Upload failed" }));
         throw new Error((err as { error?: string }).error || "Failed to upload metadata");
       }
