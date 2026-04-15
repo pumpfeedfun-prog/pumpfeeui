@@ -1,16 +1,18 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import BgScene from "./BgScene";
 import Logo from "./Logo";
 import MemeCoinShowcase from "./MemeCoinShowcase";
+import { trackCustomEvent } from "@/lib/analytics";
 import {
   LANDING_TICKS,
   FEATS,
   STEPS,
   FAQS,
   TUTORIAL_LINKS,
+  LANDING_VIDEO_SERIES,
 } from "@/lib/data";
 
 interface LandingProps {
@@ -21,6 +23,23 @@ interface LandingProps {
 export default function Landing({ onApp, onOpenAcademy }: LandingProps) {
   const [scrolled, setScrolled] = useState(false);
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
+  const [activeChapter, setActiveChapter] = useState(0);
+  const [soundFallbackMuted, setSoundFallbackMuted] = useState(false);
+
+  const activeSeconds = LANDING_VIDEO_SERIES.chapters[activeChapter]?.seconds ?? 0;
+  const embedSrc = useMemo(() => {
+    const p = new URLSearchParams({
+      autoplay: "1",
+      rel: "0",
+      modestbranding: "1",
+      controls: "1",
+      playsinline: "1",
+      enablejsapi: "1",
+      mute: soundFallbackMuted ? "1" : "0",
+    });
+    if (activeSeconds > 0) p.set("start", String(activeSeconds));
+    return `${LANDING_VIDEO_SERIES.youtubeEmbedUrl}?${p.toString()}`;
+  }, [activeSeconds, soundFallbackMuted]);
 
   const scrollToSection = (id: string) => {
     if (typeof window === "undefined") return;
@@ -35,10 +54,38 @@ export default function Landing({ onApp, onOpenAcademy }: LandingProps) {
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
+  const onOpenYoutubeAtChapter = (idx: number) => {
+    const chapter = LANDING_VIDEO_SERIES.chapters[idx];
+    if (!chapter) return;
+    setActiveChapter(idx);
+    setSoundFallbackMuted(true);
+    trackCustomEvent("landing_video_chapter_click", {
+      chapter_title: chapter.title,
+      chapter_time: chapter.time,
+    });
+    openExternal(`${LANDING_VIDEO_SERIES.youtubeUrl}?t=${chapter.seconds}`);
+  };
+
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 44);
     window.addEventListener("scroll", fn);
     return () => window.removeEventListener("scroll", fn);
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setSoundFallbackMuted(true);
+    }, 1700);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      trackCustomEvent("landing_video_series_viewed", {
+        video_id: LANDING_VIDEO_SERIES.id,
+      });
+    }, 900);
+    return () => clearTimeout(t);
   }, []);
 
   return (
@@ -555,6 +602,142 @@ export default function Landing({ onApp, onOpenAcademy }: LandingProps) {
                   <span className={`tag ${t.c}`}>{t.l}</span>
                   <span style={{ color: "#3a4a5a" }}>›</span>
                 </div>
+              ))}
+            </div>
+          </div>
+
+          <div
+            style={{
+              marginTop: 20,
+              background:
+                "linear-gradient(135deg,rgba(9,13,24,0.92),rgba(18,11,28,0.92),rgba(12,18,32,0.92))",
+              border: "1px solid rgba(255,100,32,0.18)",
+              borderRadius: 28,
+              padding: "28px 24px",
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit,minmax(290px,1fr))",
+              gap: 20,
+            }}
+          >
+            <div>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  flexWrap: "wrap",
+                  marginBottom: 10,
+                }}
+              >
+                <span className="tag tg-blue" style={{ display: "inline-flex" }}>
+                  🎬 VIDEO SERIES
+                </span>
+                <button
+                  className="btn-ghost"
+                  style={{ padding: "8px 14px", fontSize: 12 }}
+                  onClick={() => {
+                    setSoundFallbackMuted(true);
+                    trackCustomEvent("landing_video_open_youtube");
+                    openExternal(LANDING_VIDEO_SERIES.youtubeUrl);
+                  }}
+                >
+                  🔊 Unmute on YouTube
+                </button>
+              </div>
+              <h3
+                className="exo"
+                style={{
+                  fontSize: "clamp(22px,3.2vw,34px)",
+                  color: "#eef2ff",
+                  fontWeight: 900,
+                  lineHeight: 1.15,
+                  marginBottom: 10,
+                }}
+              >
+                {LANDING_VIDEO_SERIES.title}
+              </h3>
+              <p
+                style={{
+                  color: "#8ea0b1",
+                  fontSize: 14,
+                  lineHeight: 1.7,
+                  marginBottom: 14,
+                  fontWeight: 500,
+                }}
+              >
+                {LANDING_VIDEO_SERIES.subtitle}{" "}
+                <span style={{ color: "#FF8C42" }}>
+                  DexScreener vs Pump.fun, viral strategy, liquidity and volume bot execution in one run.
+                </span>
+              </p>
+              <div
+                style={{
+                  color: "#7d8896",
+                  fontSize: 12,
+                  lineHeight: 1.6,
+                  marginBottom: 14,
+                  background: "rgba(255,255,255,0.03)",
+                  border: "1px solid rgba(255,255,255,0.06)",
+                  borderRadius: 12,
+                  padding: "10px 12px",
+                }}
+              >
+                {LANDING_VIDEO_SERIES.disclaimer}
+              </div>
+
+              <div
+                style={{
+                  borderRadius: 18,
+                  overflow: "hidden",
+                  border: "1px solid rgba(255,255,255,0.08)",
+                  background: "#060810",
+                  position: "relative",
+                  paddingTop: "56.25%",
+                }}
+              >
+                <iframe
+                  key={`${activeChapter}-${soundFallbackMuted ? "m" : "s"}`}
+                  title="AMMForge video series player"
+                  src={embedSrc}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    width: "100%",
+                    height: "100%",
+                    border: 0,
+                  }}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {LANDING_VIDEO_SERIES.chapters.map((ch, idx) => (
+                <button
+                  key={ch.time + ch.title}
+                  type="button"
+                  onClick={() => onOpenYoutubeAtChapter(idx)}
+                  style={{
+                    textAlign: "left",
+                    background: activeChapter === idx ? "rgba(255,100,32,0.12)" : "rgba(255,255,255,0.02)",
+                    border: `1px solid ${activeChapter === idx ? "rgba(255,100,32,0.35)" : "rgba(255,255,255,0.07)"}`,
+                    borderRadius: 12,
+                    padding: "10px 12px",
+                    cursor: "pointer",
+                    transition: "all 0.2s",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
+                    <span className="exo" style={{ fontSize: 12, fontWeight: 900, color: "#FF8C42", minWidth: 40 }}>
+                      {ch.time}
+                    </span>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: "#e4edff" }}>{ch.title}</span>
+                  </div>
+                  <div style={{ fontSize: 12, color: "#8395a7", lineHeight: 1.5 }}>{ch.blurb}</div>
+                </button>
               ))}
             </div>
           </div>

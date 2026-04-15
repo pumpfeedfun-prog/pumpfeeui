@@ -73,6 +73,114 @@ export const TUTORIAL_LINKS = [
   { i: "💎", t: "Burn & Earn liquidity strategy", l: "Advanced", c: "tg-pur" },
 ];
 
+export interface VideoChapter {
+  time: string;
+  seconds: number;
+  title: string;
+  blurb: string;
+  anchorId?: string;
+}
+
+export interface LandingVideoSeries {
+  id: string;
+  title: string;
+  subtitle: string;
+  youtubeUrl: string;
+  youtubeEmbedUrl: string;
+  disclaimer: string;
+  chapters: VideoChapter[];
+}
+
+export const LANDING_VIDEO_SERIES: LandingVideoSeries = {
+  id: "launch-to-profit",
+  title: "Launch to Profit on AMMForge",
+  subtitle:
+    "Wallet setup, creation, liquidity, promotion, and profit flow in one tactical walkthrough.",
+  youtubeUrl: "https://youtu.be/HS_pi_L8hPQ",
+  youtubeEmbedUrl: "https://www.youtube.com/embed/HS_pi_L8hPQ",
+  disclaimer:
+    "Educational content only. Not financial advice. Always do your own research before launching or trading any token.",
+  chapters: [
+    {
+      time: "00:00",
+      seconds: 0,
+      title: "Introduction / Wallet Connection",
+      blurb: "Quick onboarding for first-time builders before touching launch flows.",
+    },
+    {
+      time: "00:20",
+      seconds: 20,
+      title: "DexScreener vs Pump.fun",
+      blurb: "Covers launch surface differences and where visibility compounds faster.",
+    },
+    {
+      time: "00:40",
+      seconds: 40,
+      title: "Viral Strategy",
+      blurb: "Positioning and narrative setup that support traction after launch.",
+    },
+    {
+      time: "00:55",
+      seconds: 55,
+      title: "Disclaimer",
+      blurb: "Risk framing and responsibility reminder before execution.",
+    },
+    {
+      time: "01:08",
+      seconds: 68,
+      title: "Picking the Right Method",
+      blurb: "How to choose your path based on token goals and liquidity intent.",
+    },
+    {
+      time: "02:00",
+      seconds: 120,
+      title: "Create Memecoin on AMMForge",
+      blurb: "Token creation flow with practical setup decisions.",
+      anchorId: "landing-how",
+    },
+    {
+      time: "04:22",
+      seconds: 262,
+      title: "Add Liquidity",
+      blurb: "Pool initialization and first liquidity deployment.",
+      anchorId: "landing-features",
+    },
+    {
+      time: "04:55",
+      seconds: 295,
+      title: "Memecoin Promotion (Volume Bot)",
+      blurb: "Volume boost strategy and trend visibility acceleration.",
+      anchorId: "landing-features",
+    },
+    {
+      time: "06:30",
+      seconds: 390,
+      title: "Photon",
+      blurb: "External trading ecosystem context and flow continuation.",
+    },
+    {
+      time: "07:45",
+      seconds: 465,
+      title: "Remove Liquidity",
+      blurb: "When and why to reduce liquidity exposure safely.",
+      anchorId: "landing-features",
+    },
+    {
+      time: "08:10",
+      seconds: 490,
+      title: "Profit Calculation",
+      blurb: "Simple framework for evaluating realized outcomes.",
+    },
+    {
+      time: "08:20",
+      seconds: 500,
+      title: "Outro",
+      blurb: "Final launch reminders and next actions.",
+      anchorId: "landing-contact",
+    },
+  ],
+};
+
 export interface TutStep {
   n: number;
   t: string;
