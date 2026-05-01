@@ -7,7 +7,7 @@ import { SolanaAdapter } from "@reown/appkit-adapter-solana";
 import { solana, solanaDevnet } from "@reown/appkit/networks";
 import { useNetwork } from "./NetworkContext";
 import { Connection, VersionedTransaction } from "@solana/web3.js";
-import { getRpcUrl } from "@/lib/config";
+import { getRpcUrl, getWsRpcUrl } from "@/lib/config";
 import { trackWalletConnect, trackWalletDisconnect } from "@/lib/analytics";
 
 interface WalletContextType {
@@ -35,7 +35,8 @@ function createNetworkConfig() {
   return {
     adapters: [
       new SolanaAdapter({
-        connectionSettings: { commitment: "confirmed" },
+        // Use direct websocket endpoint; /api/rpc proxy is HTTP-only.
+        connectionSettings: { commitment: "confirmed", wsEndpoint: getWsRpcUrl("mainnet-beta") },
       }),
     ],
     networks: [
@@ -64,7 +65,11 @@ function WalletContextProvider({ children }: { children: React.ReactNode }) {
   const prevRef = useRef(false);
 
   const connection = useMemo(
-    () => new Connection(getRpcUrl(network), "confirmed"),
+    () =>
+      new Connection(getRpcUrl(network), {
+        commitment: "confirmed",
+        wsEndpoint: getWsRpcUrl(network),
+      }),
     [network]
   );
 
@@ -108,10 +113,29 @@ function WalletContextProvider({ children }: { children: React.ReactNode }) {
     if (!isConnected || !address) throw new Error("Wallet not connected");
     if (!walletProvider) throw new Error("Wallet provider not available");
     const signed = await walletProvider.signTransaction(transaction);
-    return connection.sendRawTransaction(signed.serialize(), {
-      skipPreflight: false,
-      maxRetries: 3,
-    });
+    const raw = signed.serialize();
+    const maxAttempts = network === "devnet" ? 3 : 2;
+    let lastError: unknown;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      try {
+        return await connection.sendRawTransaction(raw, {
+          skipPreflight: false,
+          preflightCommitment: "processed",
+          maxRetries: network === "devnet" ? 20 : 8,
+        });
+      } catch (err) {
+        lastError = err;
+        if (attempt < maxAttempts - 1) {
+          const backoffMs = 800 * Math.pow(2, attempt);
+          await new Promise((resolve) => setTimeout(resolve, backoffMs));
+        }
+      }
+    }
+
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("Failed to send transaction");
   };
 
   const value = useMemo(

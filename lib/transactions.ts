@@ -85,6 +85,60 @@ export async function confirmTransactionWithTimeout(
   signature: string,
   network: "mainnet-beta" | "devnet" = "mainnet-beta"
 ): Promise<{ value: { err: unknown } }> {
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const explorerUrl = `https://solscan.io/tx/${signature}${network === "devnet" ? "?cluster=devnet" : ""}`;
+  const timeoutMs = network === "devnet" ? 180000 : 90000;
+  const pollMs = network === "devnet" ? 1500 : 1200;
+  const startedAt = Date.now();
+
+  const waitForConfirmationByPolling = async (): Promise<{ value: { err: unknown } }> => {
+    let transientRpcErrors = 0;
+    while (Date.now() - startedAt < timeoutMs) {
+      try {
+        const statuses = await connection.getSignatureStatuses([signature], {
+          searchTransactionHistory: true,
+        });
+        const status = statuses.value[0];
+        if (status) {
+          if (status.err) return { value: { err: status.err } };
+          if (
+            status.confirmationStatus === "confirmed" ||
+            status.confirmationStatus === "finalized" ||
+            (status.confirmations != null && status.confirmations > 0)
+          ) {
+            return { value: { err: null } };
+          }
+        }
+      } catch {
+        transientRpcErrors++;
+      }
+
+      // Some devnet RPCs index signature status late; transaction lookup can surface it first.
+      try {
+        const tx = await connection.getTransaction(signature, {
+          commitment: "confirmed",
+          maxSupportedTransactionVersion: 0,
+        });
+        if (tx?.meta) {
+          if (tx.meta.err) return { value: { err: tx.meta.err } };
+          return { value: { err: null } };
+        }
+      } catch {
+        transientRpcErrors++;
+      }
+
+      // Keep polling even through transient RPC failures; devnet is often noisy.
+      if (transientRpcErrors > 20 && network !== "devnet") {
+        break;
+      }
+      await sleep(pollMs);
+    }
+
+    throw new Error(
+      `Transaction confirmation timeout on ${network}. Check: ${explorerUrl}`
+    );
+  };
+
   try {
     return await connection.confirmTransaction(signature, "confirmed");
   } catch (error: unknown) {
@@ -93,29 +147,7 @@ export async function confirmTransactionWithTimeout(
       err.name === "TransactionExpiredTimeoutError" ||
       err.message?.includes("timeout")
     ) {
-      const maxRetries = network === "mainnet-beta" ? 5 : 2;
-      const retryDelay = 2000;
-      for (let i = 0; i < maxRetries; i++) {
-        await new Promise((r) => setTimeout(r, retryDelay));
-        try {
-          const status = await connection.getSignatureStatus(signature);
-          if (status.value) {
-            if (status.value.err) return { value: { err: status.value.err } };
-            if (
-              status.value.confirmationStatus === "confirmed" ||
-              status.value.confirmationStatus === "finalized" ||
-              (status.value.confirmations != null && status.value.confirmations > 0)
-            ) {
-              return { value: { err: null } };
-            }
-          }
-        } catch {
-          if (i === maxRetries - 1) throw error;
-        }
-      }
-      throw new Error(
-        `Transaction confirmation timeout on ${network}. Check: https://solscan.io/tx/${signature}${network === "devnet" ? "?cluster=devnet" : ""}`
-      );
+      return waitForConfirmationByPolling();
     }
     throw error;
   }

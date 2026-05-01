@@ -47,6 +47,26 @@ export function getRpcUrl(network: Network): string {
   return getDirectRpcUrl(network);
 }
 
+function toWsUrl(httpUrl: string): string {
+  if (httpUrl.startsWith("https://")) return "wss://" + httpUrl.slice("https://".length);
+  if (httpUrl.startsWith("http://")) return "ws://" + httpUrl.slice("http://".length);
+  return httpUrl;
+}
+
+/**
+ * Solana websocket endpoint for subscriptions.
+ * Keep this direct because Next.js API routes do not support RPC websocket upgrade.
+ */
+export function getWsRpcUrl(network: Network): string {
+  const direct = getDirectRpcUrl(network);
+  if (direct.includes("/api/rpc")) {
+    return network === "devnet"
+      ? "wss://api.devnet.solana.com"
+      : "wss://api.mainnet-beta.solana.com";
+  }
+  return toWsUrl(direct);
+}
+
 export function getJupiterApiUrl(): string {
   if (useApiProxy()) {
     const origin = getAppOrigin();
