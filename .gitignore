@@ -1,5 +1,7 @@
-# Exclude reference project (do not push)
+# Exclude reference projects (do not push)
 tokenclub revamped/
+amm/
+../amm/
 
 # Dependencies
 node_modules
