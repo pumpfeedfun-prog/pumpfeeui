@@ -2,7 +2,7 @@
 
 import Script from "next/script";
 
-const GA_MEASUREMENT_ID = "G-SC9TFLGGJ6";
+const GA_MEASUREMENT_ID = "G-QDGMCYKD8P";
 
 export default function GoogleAnalytics() {
   return (

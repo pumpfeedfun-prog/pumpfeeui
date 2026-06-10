@@ -1,4 +1,4 @@
-const GA_MEASUREMENT_ID = "G-SC9TFLGGJ6";
+const GA_MEASUREMENT_ID = "G-QDGMCYKD8P";
 
 declare global {
   interface Window {
