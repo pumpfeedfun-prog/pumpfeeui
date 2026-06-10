@@ -48,14 +48,16 @@ export async function POST(req: NextRequest) {
     body: bodyText,
   });
 
-  // Devnet often runs without a paid/private RPC key locally.
-  // If configured upstream rejects auth, gracefully fall back to public devnet RPC.
+  // If configured Helius upstream rejects auth, fall back to public RPC.
   if (
-    networkParam === "devnet" &&
     (upstreamRes.status === 401 || upstreamRes.status === 403) &&
     upstream.includes("helius-rpc.com")
   ) {
-    upstreamRes = await fetch("https://api.devnet.solana.com", {
+    const publicRpc =
+      networkParam === "devnet"
+        ? "https://api.devnet.solana.com"
+        : "https://api.mainnet-beta.solana.com";
+    upstreamRes = await fetch(publicRpc, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: bodyText,

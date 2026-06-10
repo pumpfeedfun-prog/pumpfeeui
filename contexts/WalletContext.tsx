@@ -25,10 +25,16 @@ const WalletContext = createContext<WalletContextType | undefined>(undefined);
 
 const projectId = process.env.NEXT_PUBLIC_REOWN_PROJECT_ID || "";
 
-if (typeof window !== "undefined" && !projectId) {
-  console.warn(
-    "[PumpFeed] WalletConnect 401: NEXT_PUBLIC_REOWN_PROJECT_ID is missing. Add it to .env (get a project ID at cloud.reown.com)."
-  );
+if (typeof window !== "undefined") {
+  if (!projectId) {
+    console.warn(
+      "[PumpFeed] WalletConnect 401: NEXT_PUBLIC_REOWN_PROJECT_ID is missing. Add it to .env (get a project ID at cloud.reown.com)."
+    );
+  } else if (projectId.startsWith("jup_")) {
+    console.error(
+      "[PumpFeed] WalletConnect 401: NEXT_PUBLIC_REOWN_PROJECT_ID looks like a Jupiter API key (jup_*). Use a Reown project ID from cloud.reown.com instead."
+    );
+  }
 }
 
 function createNetworkConfig() {
