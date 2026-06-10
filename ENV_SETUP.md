@@ -1,39 +1,40 @@
-# AMMForge environment variables
+# PumpFeed environment variables
 
-Create a `.env.local` in the project root for local development. These variables are used by the app for RPC, Jupiter, wallet, and token metadata.
+Create a `.env` file in the project root for local development. Restart `npm run dev` after any change.
 
 ## Required for full functionality
 
-| Variable | Purpose |
-|----------|---------|
-| `NEXT_PUBLIC_SOLANA_RPC_MAINNET` | Mainnet RPC URL (optional; falls back to public or Helius if key set) |
-| `NEXT_PUBLIC_SOLANA_RPC_DEVNET` | Devnet RPC URL (optional; falls back to public or Helius if key set) |
-| `NEXT_PUBLIC_HELIUS_API_KEY_MAINNET` | Helius mainnet API key (optional; used for mainnet RPC) |
-| `NEXT_PUBLIC_HELIUS_API_KEY_DEVNET` | Helius devnet API key (optional; used for devnet RPC) |
-| `NEXT_PUBLIC_JUPITER_API_KEY` | Jupiter API key for swap quotes and transactions ([portal.jup.ag](https://portal.jup.ag)) |
-| `NEXT_PUBLIC_REOWN_PROJECT_ID` | Reown (WalletConnect) AppKit project ID for Solana wallet connection |
-| `NEXT_PUBLIC_PINATA_JWT` | Pinata JWT for token image/metadata uploads (Create Token flow) |
+| Variable | Scope | Purpose |
+|----------|-------|---------|
+| `NEXT_PUBLIC_REOWN_PROJECT_ID` | Public | Reown AppKit project ID from [cloud.reown.com](https://cloud.reown.com) — **not** a Jupiter `jup_*` key |
+| `HELIUS_API_KEY` | Server | Helius RPC (via `/api/rpc` proxy) |
+| `JUPITER_API_KEY` | Server | Jupiter swap quotes (via `/api/jupiter` proxy) |
+| `PINATA_JWT` | Server | Token image/metadata IPFS uploads |
 
-## Optional
+## Recommended
 
 | Variable | Purpose |
 |----------|---------|
-| `NEXT_PUBLIC_JUPITER_ULTRA_ENDPOINT` | Jupiter API base URL (default: `https://api.jup.ag`) |
-| `NEXT_PUBLIC_SOLANA_NETWORK` | Default network: `mainnet-beta` or `devnet` |
-| `NEXT_PUBLIC_PLATFORM_FEE_WALLET` | SOL address that receives all platform fees (token creation, pool init, add/remove/lock/claim/burn liquidity, swap). Example: `Gk8veQaHnhXQ5WEPFqLUBrPXBDwmz6GYCgbREyX5gCZ`. If unset, a default address is used. |
+| `NEXT_PUBLIC_APP_URL` | Canonical URL (`http://localhost:3000` locally) |
+| `NEXT_PUBLIC_USE_API_PROXY` | Default `true` — keeps API keys server-side |
+| `NEXT_PUBLIC_SOLANA_NETWORK` | Default `mainnet-beta` or `devnet` |
+| `NEXT_PUBLIC_PLATFORM_FEE_WALLET` | SOL fee recipient override |
+| `NEXT_PUBLIC_BOT_URL` | External Surge bot link |
 
-## Security
+## Admin shortcuts (hidden)
 
-- Do **not** commit `.env.local` or any file containing API keys or JWTs.
-- All variables above are `NEXT_PUBLIC_*` and are exposed to the client; do not put server-only secrets here.
-- The app does not log API keys or sensitive wallet data.
+| Shortcut | Action |
+|----------|--------|
+| `Ctrl+Shift+E` | Toggle mainnet ↔ devnet (logo dot: neon = mainnet, white = devnet) |
+| `Ctrl+Shift+S` | Clear local token/pool memory |
 
 ## Troubleshooting
 
-- **"No project ID is configured" / Reown 403:** Set `NEXT_PUBLIC_REOWN_PROJECT_ID` in `.env.local` (create a project at [dashboard.reown.com](https://dashboard.reown.com)).
-- **"Pinata JWT not configured" / image upload fails:** Set `NEXT_PUBLIC_PINATA_JWT` in `.env.local` (get a JWT from [Pinata](https://app.pinata.cloud)).
+- **401 WalletConnect / empty `projectId`:** Set a valid `NEXT_PUBLIC_REOWN_PROJECT_ID` from Reown dashboard.
+- **503 Pinata:** Set `PINATA_JWT` in `.env` and restart dev server.
+- **403 RPC:** Set `HELIUS_API_KEY` or use devnet (`Ctrl+Shift+E`) for public RPC fallback.
 
-## Testing
+## Security
 
-- Use **devnet** first: set `NEXT_PUBLIC_SOLANA_NETWORK=devnet` or switch network in the app (Ctrl+Shift+E).
-- Ensure devnet RPC and Jupiter (devnet) work for token creation, pool init, add/remove liquidity, and swap before using mainnet.
+- Do not commit `.env` or files containing API keys.
+- Prefer server-only vars (`HELIUS_API_KEY`, `JUPITER_API_KEY`, `PINATA_JWT`) with `NEXT_PUBLIC_USE_API_PROXY=true`.

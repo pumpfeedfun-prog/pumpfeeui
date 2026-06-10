@@ -1,5 +1,5 @@
 export type Network = "mainnet-beta" | "devnet";
-export const NETWORK_STORAGE_KEY = "ammforge_network";
+export const NETWORK_STORAGE_KEY = "pumpfeed_network";
 
 /** When true (default), RPC/Jupiter use same-origin /api/* proxies; secrets stay on the server. Set NEXT_PUBLIC_USE_API_PROXY=false to use legacy NEXT_PUBLIC_* URLs in the browser (not recommended for production). */
 export function useApiProxy(): boolean {
@@ -96,34 +96,39 @@ export function getPlatformFeeWallet(): string {
 
 export const getRandomFeeWallet = getPlatformFeeWallet;
 
+/** Platform fees: AMMForge rates + 5%. PLATFORM_FEES = on-chain charges; DISPLAY = UI labels. */
 export const PLATFORM_FEES = {
-  TOKEN_CREATION_BASE: 0.11,
-  REVOKE_MINT_AUTHORITY: 0.11,
-  REVOKE_FREEZE_AUTHORITY: 0.105,
-  REVOKE_UPDATE_AUTHORITY: 0.1,
-  ADVANCED_FEATURES: 0.06,
-  LIQUIDITY_POOL_CREATION: 0.17,
-  LIQUIDITY_ADD: 0.05,
-  LIQUIDITY_REMOVE: 0.11,
-  LOCK_LIQUIDITY: 0.11,
-  CLAIM_FEES: 0.05,
-  LIQUIDITY_BURN: 0.11,
-  CLOSE_ACCOUNTS: 0.001,
-  SWAP_PERCENTAGE: 0.01,
+  TOKEN_CREATION_BASE: 0.1155,
+  REVOKE_MINT_AUTHORITY: 0.1155,
+  REVOKE_FREEZE_AUTHORITY: 0.11025,
+  REVOKE_UPDATE_AUTHORITY: 0.105,
+  ADVANCED_FEATURES: 0.063,
+  LIQUIDITY_POOL_CREATION: 0.1785,
+  LIQUIDITY_ADD: 0.0525,
+  LIQUIDITY_REMOVE: 0.1155,
+  LOCK_LIQUIDITY: 0.1155,
+  CLAIM_FEES: 0.0525,
+  LIQUIDITY_BURN: 0.1155,
+  CLOSE_ACCOUNTS: 0.00105,
+  SWAP_PERCENTAGE: 0.0105,
 };
 
+export function getBotUrl(): string {
+  return process.env.NEXT_PUBLIC_BOT_URL || "https://bot.tokenclub.fun";
+}
+
 export const PLATFORM_FEES_DISPLAY = {
-  TOKEN_CREATION_BASE: 0.1,
-  REVOKE_MINT_AUTHORITY: 0.1,
-  REVOKE_FREEZE_AUTHORITY: 0.1,
-  REVOKE_UPDATE_AUTHORITY: 0.1,
-  ADVANCED_FEATURES: 0.05,
-  LIQUIDITY_POOL_CREATION: 0.15,
-  LIQUIDITY_ADD: 0.05,
-  LIQUIDITY_REMOVE: 0.1,
-  LOCK_LIQUIDITY: 0.1,
-  CLAIM_FEES: 0.05,
-  LIQUIDITY_BURN: 0.1,
-  CLOSE_ACCOUNTS: 0.001,
-  SWAP_PERCENTAGE: 1,
+  TOKEN_CREATION_BASE: 0.105,
+  REVOKE_MINT_AUTHORITY: 0.105,
+  REVOKE_FREEZE_AUTHORITY: 0.105,
+  REVOKE_UPDATE_AUTHORITY: 0.105,
+  ADVANCED_FEATURES: 0.0525,
+  LIQUIDITY_POOL_CREATION: 0.1575,
+  LIQUIDITY_ADD: 0.0525,
+  LIQUIDITY_REMOVE: 0.105,
+  LOCK_LIQUIDITY: 0.105,
+  CLAIM_FEES: 0.0525,
+  LIQUIDITY_BURN: 0.105,
+  CLOSE_ACCOUNTS: 0.00105,
+  SWAP_PERCENTAGE: 1.05,
 };

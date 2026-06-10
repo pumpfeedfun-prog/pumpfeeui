@@ -1,57 +1,98 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+import LogoMark from "./LogoMark";
 import { useNetwork } from "@/contexts/NetworkContext";
 
 interface LogoProps {
   size?: number;
+  showText?: boolean;
+  showDomain?: boolean;
+  onClick?: () => void;
+  className?: string;
 }
 
-export default function Logo({ size = 30 }: LogoProps) {
+export default function Logo({
+  size = 28,
+  showText = true,
+  showDomain = true,
+  onClick,
+  className = "",
+}: LogoProps) {
   const { isDevnet } = useNetwork();
-  const dotColor = isDevnet ? "#ffffff" : "#FF8C42";
-  const iconSize = Math.round(size * 1.2);
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      <div style={{ position: "relative", width: iconSize, height: iconSize, flexShrink: 0, borderRadius: 12, overflow: "hidden" }}>
-        <Image
-          src="/logo.svg"
-          alt="AMMForge"
-          width={iconSize}
-          height={iconSize}
-          style={{ width: iconSize, height: iconSize, objectFit: "contain" }}
-          priority
-          unoptimized
-        />
-      </div>
-      <div
-        className="exo"
-        style={{
-          fontSize: size * 0.77,
-          fontWeight: 900,
-          letterSpacing: "-0.5px",
-          color: "#eef2ff",
-          display: "flex",
-          alignItems: "center",
-          gap: 4,
-        }}
-      >
-        <span>
-          AMM<span className="forge-text">Forge</span>
-        </span>
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const showDevnet = mounted && isDevnet;
+  const markSize = Math.round(size * 1.35);
+
+  const inner = (
+    <>
+      <LogoMark size={markSize} />
+      {showText && (
         <span
-          aria-hidden="true"
+          className="logo-wordmark"
           style={{
-            width: size * 0.2,
-            height: size * 0.2,
-            borderRadius: "50%",
-            backgroundColor: dotColor,
-            boxShadow:
-              dotColor === "#FF8C42"
-                ? "0 0 8px rgba(255,140,66,0.8)"
-                : "0 0 8px rgba(255,255,255,0.8)",
-            flexShrink: 0,
+            fontFamily: "var(--mono)",
+            fontSize: size,
+            fontWeight: 700,
+            letterSpacing: "-0.5px",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 0,
+            whiteSpace: "nowrap",
           }}
-        />
-      </div>
+        >
+          <span style={{ color: "var(--text)" }}>Pump</span>
+          <span style={{ color: "var(--neon)" }}>Feed</span>
+          {showDomain && (
+            <span style={{ color: "var(--text3)", fontSize: size * 0.75, marginLeft: 1 }}>.fun</span>
+          )}
+          <span
+            aria-hidden="true"
+            style={{
+              width: size * 0.22,
+              height: size * 0.22,
+              borderRadius: "50%",
+              marginLeft: 6,
+              flexShrink: 0,
+              background: showDevnet ? "#ffffff" : "var(--neon)",
+              boxShadow: showDevnet
+                ? "0 0 8px rgba(255,255,255,0.8)"
+                : "0 0 8px rgba(0,255,136,0.6)",
+            }}
+          />
+        </span>
+      )}
+    </>
+  );
+
+  const style: React.CSSProperties = {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 10,
+    border: "none",
+    background: "transparent",
+    padding: 0,
+    cursor: onClick ? "pointer" : "default",
+  };
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        className={`logo-btn ${className}`}
+        style={style}
+        onClick={onClick}
+        aria-label="PumpFeed home"
+      >
+        {inner}
+      </button>
+    );
+  }
+
+  return (
+    <div className={`logo-wrap ${className}`} style={style}>
+      {inner}
     </div>
   );
 }

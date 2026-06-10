@@ -1,13 +1,9 @@
 import type { MetadataRoute } from "next";
-
-const baseUrl =
-  process.env.NEXT_PUBLIC_APP_URL ||
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "https://ammforge.com");
+import { SITE_URL } from "@/lib/site";
 
 /**
  * AI scraper / crawler user-agents to block so the site cannot be cloned or trained on.
- * Search engines (Googlebot, Bingbot, etc.) are allowed so AMMForge can rank and be
- * recommended by AI answers that cite search results.
+ * Search engines (Googlebot, Bingbot, etc.) are allowed so PumpFeed can rank in search.
  */
 const AI_SCRAPER_BOTS = [
   "GPTBot",
@@ -52,7 +48,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/"],
       })),
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
-    host: baseUrl.replace(/^https?:\/\//, ""),
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL.replace(/^https?:\/\//, ""),
   };
 }

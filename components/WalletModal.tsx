@@ -33,7 +33,7 @@ export default function WalletModal({ onConnect, onClose }: WalletModalProps) {
       <div
         style={{
           background: "#0c1121",
-          border: "1px solid rgba(255,100,32,0.28)",
+          border: "1px solid rgba(0,255,136,0.28)",
           borderRadius: 26,
           padding: 36,
           width: "100%",

@@ -324,6 +324,7 @@ export class FullTokenCreator {
           website: params.website || "",
           twitter: params.twitter || "",
           telegram: params.telegram || "",
+          discord: params.discord || "",
         },
       };
       const response = await fetch("/api/pinata/pin-json", {

@@ -7,8 +7,8 @@ export interface TokenData {
   createdAt: number;
 }
 
-const TOKEN_MEMORY_KEY = "ammforge_token_memory";
-const LAST_CREATED_MINT_KEY = "ammforge_last_created_mint";
+const TOKEN_MEMORY_KEY = "pumpfeed_token_memory";
+const LAST_CREATED_MINT_KEY = "pumpfeed_last_created_mint";
 
 export function saveTokenData(data: TokenData): void {
   try {

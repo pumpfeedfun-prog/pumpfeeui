@@ -27,7 +27,7 @@ const projectId = process.env.NEXT_PUBLIC_REOWN_PROJECT_ID || "";
 
 if (typeof window !== "undefined" && !projectId) {
   console.warn(
-    "[AMMForge] WalletConnect 401: NEXT_PUBLIC_REOWN_PROJECT_ID is missing. Add it to .env (get a project ID at cloud.reown.com)."
+    "[PumpFeed] WalletConnect 401: NEXT_PUBLIC_REOWN_PROJECT_ID is missing. Add it to .env (get a project ID at cloud.reown.com)."
   );
 }
 
@@ -46,10 +46,12 @@ function createNetworkConfig() {
     defaultNetwork: { ...solana, rpcUrls: { default: { http: [getRpcUrl("mainnet-beta")] as [string, ...string[]] } } },
     projectId,
     metadata: {
-      name: "AMMForge",
-      description: "Create tokens, forge liquidity, and swap on Solana",
-      url: typeof window !== "undefined" ? window.location.origin : "https://ammforge.com",
-      icons: typeof window !== "undefined" ? [`${window.location.origin}/logo.svg`] : ["https://ammforge.com/logo.svg"],
+      name: "PumpFeed",
+      description: "Deploy, burn, and trend on Solana — Meteora-powered launchpad",
+      url: typeof window !== "undefined" ? window.location.origin : "https://pumpfeed.fun",
+      icons: typeof window !== "undefined"
+        ? [`${window.location.origin}/icon-512.png`, `${window.location.origin}/icon.svg`]
+        : ["https://pumpfeed.fun/icon-512.png", "https://pumpfeed.fun/icon.svg"],
     },
   };
 }

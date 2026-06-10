@@ -266,10 +266,10 @@ function percButtonStyle(active?: boolean) {
     cursor: "pointer" as const,
     fontSize: 11,
     fontWeight: 700,
-    background: active ? "rgba(255,100,32,0.15)" : "rgba(255,255,255,0.04)",
-    border: `1px solid ${active ? "rgba(255,100,32,0.4)" : "rgba(255,100,32,0.12)"}`,
-    color: active ? "#FF8C42" : "#5a6a7a",
-    fontFamily: "'Plus Jakarta Sans',sans-serif",
+    background: active ? "rgba(0,255,136,0.15)" : "rgba(255,255,255,0.04)",
+    border: `1px solid ${active ? "rgba(0,255,136,0.4)" : "rgba(255,255,255,0.1)"}`,
+    color: active ? "#00ff88" : "#888888",
+    fontFamily: "var(--mono), monospace",
   };
 }
 
@@ -421,16 +421,16 @@ function InitPool({
         </div>
         <div
           style={{
-            background: "rgba(0,217,255,0.05)",
-            border: "1px solid rgba(0,217,255,0.12)",
+            background: "rgba(0,255,136,0.06)",
+            border: "1px solid rgba(0,255,136,0.15)",
             borderRadius: 11,
             padding: "11px 15px",
             fontSize: 13,
             fontWeight: 600,
-            color: "#007a99",
+            color: "#888888",
           }}
         >
-          💡 Pool creation costs only <strong style={{ color: "#00D9FF" }}>~0.022 SOL</strong> — 90%
+          💡 Pool creation costs only <strong style={{ color: "#00ff88" }}>~0.022 SOL</strong> — 90%
           cheaper than DLMM!
         </div>
         <button
@@ -1150,10 +1150,10 @@ export default function LiquidityPage() {
 
   useEffect(() => {
     if (!baseTokenMint) {
-      const manage = typeof window !== "undefined" ? localStorage.getItem("ammforge_manage_token") : null;
+      const manage = typeof window !== "undefined" ? localStorage.getItem("pumpfeed_manage_token") : null;
       if (manage) {
         setBaseTokenMint(manage);
-        localStorage.removeItem("ammforge_manage_token");
+        localStorage.removeItem("pumpfeed_manage_token");
         return;
       }
       const last = getLastCreatedMint();
@@ -1163,10 +1163,10 @@ export default function LiquidityPage() {
 
   useEffect(() => {
     if (tab === "init" && !baseTokenMint) {
-      const manage = typeof window !== "undefined" ? localStorage.getItem("ammforge_manage_token") : null;
+      const manage = typeof window !== "undefined" ? localStorage.getItem("pumpfeed_manage_token") : null;
       if (manage) {
         setBaseTokenMint(manage);
-        localStorage.removeItem("ammforge_manage_token");
+        localStorage.removeItem("pumpfeed_manage_token");
       } else {
         const last = getLastCreatedMint();
         if (last) setBaseTokenMint(last);
@@ -1586,8 +1586,8 @@ export default function LiquidityPage() {
       />
       <div
         style={{
-          background: "linear-gradient(135deg,rgba(187,119,255,0.08),rgba(0,217,255,0.06))",
-          border: "1.5px solid rgba(187,119,255,0.2)",
+          background: "linear-gradient(135deg,rgba(0,255,136,0.08),rgba(168,85,247,0.06))",
+          border: "1.5px solid rgba(0,255,136,0.2)",
           borderRadius: 18,
           padding: "15px 22px",
           display: "flex",
@@ -1612,7 +1612,7 @@ export default function LiquidityPage() {
         {TABS.map((t) => (
           <button
             key={t.id}
-            className={`tab-btn${tab === t.id ? " act" : ""}`}
+            className={`m-tab${tab === t.id ? " active" : ""}`}
             onClick={() => setTab(t.id)}
           >
             <span>{t.i}</span>

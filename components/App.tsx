@@ -1,29 +1,50 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import Landing from "./Landing";
-import Dashboard from "./Dashboard";
-import TutorialsPage from "./TutorialsPage";
-import { useWallet } from "@/contexts/WalletContext";
+import type { PageId } from "@/lib/pages";
+import Nav from "./Nav";
+import TickerTape from "./TickerTape";
+import BottomNav from "./BottomNav";
+import MoreDrawer from "./MoreDrawer";
+import FeedPage from "./FeedPage";
+import ForgePage from "./ForgePage";
+import MeteoraPage from "./MeteoraPage";
+import SwapPage from "./SwapPage";
+import PortfolioPage from "./PortfolioPage";
+import SurgePage from "./SurgePage";
+import AcademyPage from "./AcademyPage";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { trackPageView } from "@/lib/analytics";
 import { clearLocalMemory } from "@/lib/clear-local-memory";
 
+const PAGE_LABELS: Record<PageId, string> = {
+  feed: "feed",
+  forge: "forge",
+  meteora: "meteora",
+  swap: "swap",
+  portfolio: "portfolio",
+  surge: "surge",
+  academy: "academy",
+};
+
 export default function App() {
-  const [view, setView] = useState<"landing" | "dashboard" | "academy">("landing");
+  const [page, setPage] = useState<PageId>("feed");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [swapPrefill, setSwapPrefill] = useState("");
   const [clearToast, setClearToast] = useState(false);
-  const { isConnected, connect } = useWallet();
+  const isMobile = useMediaQuery("(max-width: 768px)");
 
   useEffect(() => {
-    trackPageView(view === "landing" ? "/" : view === "academy" ? "/academy" : "/dashboard", `AMMForge · ${view}`);
-  }, [view]);
+    trackPageView(`/${PAGE_LABELS[page]}`, `PumpFeed · ${page}`);
+  }, [page]);
 
-  useEffect(() => {
-    if (isConnected && view === "landing") setView("dashboard");
-    if (!isConnected && view === "dashboard") setView("landing");
-  }, [isConnected, view]);
+  const onNavigate = useCallback((id: PageId) => {
+    setPage(id);
+    setDrawerOpen(false);
+  }, []);
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
-    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "z") {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "s") {
       e.preventDefault();
       clearLocalMemory();
       setClearToast(true);
@@ -41,13 +62,10 @@ export default function App() {
     return () => clearTimeout(t);
   }, [clearToast]);
 
-  const onApp = () => {
-    if (isConnected) setView("dashboard");
-    else connect();
-  };
+  const showTicker = page === "feed" || !isMobile;
 
   return (
-    <>
+    <div className={`app${isMobile ? " has-bottom-nav" : ""}`}>
       {clearToast && (
         <div
           role="status"
@@ -58,48 +76,57 @@ export default function App() {
             left: "50%",
             transform: "translateX(-50%)",
             padding: "10px 20px",
-            background: "rgba(10, 13, 28, 0.95)",
-            border: "1px solid rgba(255, 140, 66, 0.4)",
+            background: "rgba(0, 0, 0, 0.92)",
+            border: "1px solid rgba(0, 255, 136, 0.35)",
             borderRadius: 12,
             color: "#eef2ff",
             fontSize: 13,
             fontWeight: 700,
             zIndex: 9999,
-            boxShadow: "0 4px 24px rgba(0,0,0,0.3)",
+            boxShadow: "0 4px 24px rgba(0,0,0,0.4)",
           }}
         >
-          Local memory cleared (Ctrl+Shift+Z)
+          Local memory cleared
         </div>
       )}
-      {view === "landing" && (
-        <Landing onApp={onApp} onOpenAcademy={() => setView("academy")} />
+      <Nav
+        page={page}
+        onNavigate={onNavigate}
+        onMenuOpen={() => setDrawerOpen(true)}
+      />
+      {showTicker && <TickerTape className={isMobile && page !== "feed" ? "hide-mobile" : ""} />}
+
+      <div className={`page${page === "feed" ? " active" : ""}`}>
+        <FeedPage
+          onNavigate={onNavigate}
+          onTokenSelect={(sym) => setSwapPrefill(sym.replace("$", ""))}
+        />
+      </div>
+      <div className={`page${page === "forge" ? " active" : ""}`}>
+        <ForgePage onNavigate={onNavigate} />
+      </div>
+      <div className={`page${page === "meteora" ? " active" : ""}`}>
+        <MeteoraPage />
+      </div>
+      <div className={`page${page === "swap" ? " active" : ""}`}>
+        <SwapPage prefillSymbol={swapPrefill} />
+      </div>
+      <div className={`page${page === "portfolio" ? " active" : ""}`}>
+        <PortfolioPage onNavigate={onNavigate} />
+      </div>
+      <div className={`page${page === "surge" ? " active" : ""}`}>
+        <SurgePage />
+      </div>
+      <div className={`page${page === "academy" ? " active" : ""}`}>
+        <AcademyPage onBack={() => onNavigate("feed")} />
+      </div>
+
+      {isMobile && (
+        <>
+          <BottomNav page={page} onNavigate={onNavigate} onMore={() => setDrawerOpen(true)} />
+          <MoreDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} onNavigate={onNavigate} />
+        </>
       )}
-      {view === "dashboard" && isConnected && (
-        <Dashboard onHome={() => setView("landing")} />
-      )}
-      {view === "academy" && (
-        <div style={{ minHeight: "100vh", background: "#060810" }}>
-          <div
-            style={{
-              padding: "16px 24px",
-              borderBottom: "1px solid rgba(255,100,32,0.07)",
-              background: "#080d1c",
-            }}
-          >
-            <button
-              className="btn-ghost"
-              style={{ padding: "8px 16px", fontSize: 14 }}
-              onClick={() => setView("landing")}
-            >
-              ← Back to Home
-            </button>
-          </div>
-          <TutorialsPage />
-        </div>
-      )}
-      {view === "dashboard" && !isConnected && (
-        <Landing onApp={onApp} onOpenAcademy={() => setView("academy")} />
-      )}
-    </>
+    </div>
   );
 }

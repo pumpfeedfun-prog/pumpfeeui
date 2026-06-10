@@ -15,8 +15,8 @@ export interface PoolData {
   lastAction?: string;
 }
 
-const POOL_MEMORY_KEY = "ammforge_pool_memory";
-const LAST_CREATED_POOL_KEY = "ammforge_last_created_pool";
+const POOL_MEMORY_KEY = "pumpfeed_pool_memory";
+const LAST_CREATED_POOL_KEY = "pumpfeed_last_created_pool";
 
 export function savePoolData(data: PoolData): void {
   try {

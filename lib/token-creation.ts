@@ -10,6 +10,7 @@ export interface TokenCreationParams {
   website?: string;
   twitter?: string;
   telegram?: string;
+  discord?: string;
   imageUri?: string;
   creatorWebsite?: string;
   creatorName?: string;

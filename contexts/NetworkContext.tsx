@@ -16,27 +16,27 @@ interface NetworkContextType {
 const NetworkContext = createContext<NetworkContextType | undefined>(undefined);
 
 export function NetworkProvider({ children }: { children: React.ReactNode }) {
+  // Always start mainnet on server + first client paint (matches AMM — avoids hydration mismatch)
   const [network, setNetwork] = useState<Network>("mainnet-beta");
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
     const stored = localStorage.getItem(NETWORK_STORAGE_KEY);
     if (stored === "devnet" || stored === "mainnet-beta") setNetwork(stored);
     else setNetwork(getDefaultNetwork());
   }, []);
 
   const toggleNetwork = useCallback(() => {
-    if (typeof window === "undefined") return;
     setNetwork((prev) => {
       const next = prev === "mainnet-beta" ? "devnet" : "mainnet-beta";
       localStorage.setItem(NETWORK_STORAGE_KEY, next);
+      window.dispatchEvent(new CustomEvent("pumpfeed:network-change", { detail: next }));
       return next;
     });
   }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.shiftKey && e.key === "E") {
+      if (e.ctrlKey && e.shiftKey && (e.code === "KeyE" || e.key === "E" || e.key === "e")) {
         e.preventDefault();
         toggleNetwork();
       }

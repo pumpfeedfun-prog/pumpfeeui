@@ -1,26 +1,28 @@
-# AMMForge (Next.js + TypeScript)
+# PumpFeed (Next.js)
 
-A full clone of the **AMMForge** design and functionality, built with **Next.js 14** and **TypeScript (TSX)**.
+Solana token launchpad with PumpFeed neon design — feature parity with AMMForge backend, distinct UI.
 
-- **Design**: Industrial dark forge × Solana DeFi — Forge Orange `#FF6420`, Electric Blue `#00D9FF`, Molten Gold `#FFD700`, Deep Forge Black `#060810`. Fonts: Exo 2, Plus Jakarta Sans, DM Mono.
-- **Landing**: Ticker, nav, hero, meme coin showcase (ticking rows), How it works, Features, Forge Academy CTA, FAQ, final CTA, footer.
-- **App**: Wallet modal (Phantom, Solflare, Backpack, Coinbase), sidebar with Create Token, Liquidity, Swap, Portfolio, Forge Academy.
-- **Create Token**: 3-step wizard (Token DNA → Brand Forge → Launch Forge) with authority toggles and confetti on “Forge”.
-- **Liquidity**: Tabs for Initialize Pool, Add Liquidity, Remove, Burn LP, Burn & Earn (Meteora DAMM v2 styling).
-- **Swap**: Jupiter-style swap terminal with flip and slippage.
-- **Portfolio**: Stats, token holdings, LP positions table.
-- **Forge Academy**: Category filter and full tutorial guides with steps and tips.
+## Pages
+
+- **The Feed** — Trending + new pair live feed
+- **Token Forge** — SPL token creation with authority revocations
+- **Meteora Engine** — DAMM v2 liquidity (init, add, remove, burn, burn & earn)
+- **Swap Terminal** — Jupiter swaps
+- **Portfolio** — Holdings and LP positions
+- **Surge Engine** — External volume bot CTA
+- **Academy** — Tutorials
 
 ## Run
 
 ```bash
+cd pumpfeed-next
 npm install
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-For RPC, Jupiter, wallet (Reown), and token image upload (Pinata), set the environment variables described in [ENV_SETUP.md](./ENV_SETUP.md). For Vercel, add the same variables in Project → Settings → Environment Variables.
+Copy `.env.example` to `.env.local` and set Reown, Helius, Pinata, Jupiter keys (see `ENV_SETUP.md`).
 
 ## Build
 
@@ -28,11 +30,3 @@ For RPC, Jupiter, wallet (Reown), and token image upload (Pinata), set the envir
 npm run build
 npm start
 ```
-
-## Structure
-
-- `app/` — layout, globals.css, page (renders `<App />`)
-- `components/` — BgScene, Logo, CoinCard, MemeCoinShowcase, Landing, WalletModal, Sidebar, TopBar, F, CreatePage, LiquidityPage, SwapPage, PortfolioPage, TutorialsPage, Dashboard, App
-- `lib/` — data.ts (MEME_COINS, FEATS, STEPS, FAQS, TUTS, etc.), confetti.ts
-
-All behavior and copy match the original `ammforge.jsx`; styling is in `app/globals.css` with the same classes and keyframes.

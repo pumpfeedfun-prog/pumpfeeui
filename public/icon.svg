@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-label="PumpFeed">
+  <rect width="512" height="512" rx="112" fill="#000000"/>
+  <path d="M256 88L392 256L256 424L120 256L256 88Z" stroke="#00ff88" stroke-width="20" fill="rgba(0,255,136,0.14)"/>
+  <circle cx="256" cy="256" r="44" fill="#00ff88"/>
+  <circle cx="256" cy="256" r="80" stroke="#00ff88" stroke-width="8" stroke-opacity="0.35" fill="none"/>
+</svg>
