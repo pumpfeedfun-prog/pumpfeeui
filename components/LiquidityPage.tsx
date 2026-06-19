@@ -2,14 +2,14 @@
 
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { PublicKey } from "@solana/web3.js";
-import { getMint, getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { getMint, getAccount, getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import F from "./F";
 import { useWallet } from "@/contexts/WalletContext";
 import { useNetwork } from "@/contexts/NetworkContext";
 import { MeteoraLiquidityManager } from "@/lib/meteora-full";
 import { createBatchedTransaction, confirmTransactionWithTimeout } from "@/lib/transactions";
-import { getLastCreatedMint } from "@/lib/token-memory";
+import { getLastCreatedMint, getTokenMemory } from "@/lib/token-memory";
 import {
   getLastCreatedPool,
   savePoolData,
@@ -34,6 +34,21 @@ function formatAmountNoTrailingZeros(value: string): string {
 }
 
 const SOL_MINT = "So11111111111111111111111111111111111111112";
+
+const LIQ_SELECT_STYLE: React.CSSProperties = {
+  width: "100%",
+  padding: "12px 14px",
+  borderRadius: 12,
+  border: "1px solid rgba(148,163,184,0.25)",
+  background: "rgba(15,23,42,0.9)",
+  color: "#eef2ff",
+  fontSize: 13,
+};
+
+type TokenOption = {
+  mintAddress: string;
+  label: string;
+};
 
 function getSolscanTxUrl(signature: string, network: string): string {
   const base = `https://solscan.io/tx/${signature}`;
@@ -284,6 +299,7 @@ function InitPool({
   baseTokenDecimals,
   baseTokenBalance,
   solBalanceInit,
+  tokenOptions,
   isConnected,
   isProcessing,
   onInitialize,
@@ -298,6 +314,7 @@ function InitPool({
   baseTokenDecimals: number;
   baseTokenBalance: number;
   solBalanceInit: number;
+  tokenOptions: TokenOption[];
   isConnected: boolean;
   isProcessing: boolean;
   onInitialize: () => void;
@@ -310,6 +327,38 @@ function InitPool({
       s="Create a new constant-product AMM pool for your forged token"
     >
       <div style={{ display: "grid", gap: 14 }}>
+        {tokenOptions.length > 0 && (
+          <div>
+            <label
+              style={{
+                display: "block",
+                fontSize: 11,
+                fontWeight: 700,
+                color: "#5a6a7a",
+                marginBottom: 8,
+                textTransform: "uppercase",
+                letterSpacing: 0.6,
+              }}
+            >
+              🪙 Select token (fills Token A)
+            </label>
+            <select
+              value={baseTokenMint && tokenOptions.some((t) => t.mintAddress === baseTokenMint) ? baseTokenMint : ""}
+              onChange={(e) => {
+                const mint = e.target.value;
+                if (mint) setBaseTokenMint(mint);
+              }}
+              style={LIQ_SELECT_STYLE}
+            >
+              <option value="">— Select a token —</option>
+              {tokenOptions.map((t) => (
+                <option key={t.mintAddress} value={t.mintAddress}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 13 }} className="g1sm">
           <F
             label="🪙 Token A (Your Token)"
@@ -685,15 +734,7 @@ function RemoveLiq({
                 const opt = poolOptions.find((p) => p.poolAddress === addr);
                 if (opt) onSelectPool(opt.poolAddress, opt.positionNftMint);
               }}
-              style={{
-                width: "100%",
-                padding: "12px 14px",
-                borderRadius: 12,
-                border: "1px solid rgba(148,163,184,0.25)",
-                background: "rgba(15,23,42,0.9)",
-                color: "#eef2ff",
-                fontSize: 13,
-              }}
+              style={LIQ_SELECT_STYLE}
             >
               <option value="">— Select a pool —</option>
               {poolOptions.map((p) => (
@@ -1087,7 +1128,12 @@ function BurnEarn({
   );
 }
 
-export default function LiquidityPage() {
+interface LiquidityPageProps {
+  prefillTokenMint?: string | null;
+  onPrefillConsumed?: () => void;
+}
+
+export default function LiquidityPage({ prefillTokenMint, onPrefillConsumed }: LiquidityPageProps = {}) {
   const { connection, address, isConnected, signAndSendTransaction } = useWallet();
   const { network } = useNetwork();
   const [tab, setTab] = useState<typeof TABS[number]["id"]>("init");
@@ -1122,6 +1168,7 @@ export default function LiquidityPage() {
   const [permanentLock, setPermanentLock] = useState(true);
 
   const [walletPools, setWalletPools] = useState<WalletPool[]>([]);
+  const [walletTokenMints, setWalletTokenMints] = useState<string[]>([]);
   const [isLoadingPools, setIsLoadingPools] = useState(false);
   const mergedPools = useMemo(() => {
     const list: { poolAddress: string; positionNftMint: string }[] = walletPools.map((p) => ({
@@ -1137,6 +1184,27 @@ export default function LiquidityPage() {
     return list;
   }, [walletPools]);
 
+  const tokenOptions = useMemo((): TokenOption[] => {
+    const byMint = new Map<string, TokenOption>();
+    for (const t of Object.values(getTokenMemory())) {
+      const sym = t.symbol?.trim();
+      byMint.set(t.mintAddress, {
+        mintAddress: t.mintAddress,
+        label: sym
+          ? `$${sym} · ${t.mintAddress.slice(0, 6)}…${t.mintAddress.slice(-4)}`
+          : `${t.mintAddress.slice(0, 8)}…${t.mintAddress.slice(-6)}`,
+      });
+    }
+    for (const mint of walletTokenMints) {
+      if (mint === SOL_MINT || byMint.has(mint)) continue;
+      byMint.set(mint, {
+        mintAddress: mint,
+        label: `${mint.slice(0, 8)}…${mint.slice(-6)} · wallet`,
+      });
+    }
+    return Array.from(byMint.values()).sort((a, b) => a.label.localeCompare(b.label));
+  }, [walletTokenMints]);
+
   const [baseTokenSupply, setBaseTokenSupply] = useState<number | null>(null);
   const [baseTokenDecimals, setBaseTokenDecimals] = useState(9);
   const [baseTokenBalance, setBaseTokenBalance] = useState(0);
@@ -1149,15 +1217,26 @@ export default function LiquidityPage() {
   const liquidityManager = new MeteoraLiquidityManager(connection);
 
   useEffect(() => {
+    if (!prefillTokenMint) return;
+    setBaseTokenMint(prefillTokenMint);
+    setTab("init");
+    onPrefillConsumed?.();
+  }, [prefillTokenMint, onPrefillConsumed]);
+
+  useEffect(() => {
     if (!baseTokenMint) {
       const manage = typeof window !== "undefined" ? localStorage.getItem("pumpfeed_manage_token") : null;
       if (manage) {
         setBaseTokenMint(manage);
+        setTab("init");
         localStorage.removeItem("pumpfeed_manage_token");
         return;
       }
       const last = getLastCreatedMint();
-      if (last) setBaseTokenMint(last);
+      if (last) {
+        setBaseTokenMint(last);
+        setTab("init");
+      }
     }
   }, [baseTokenMint]);
 
@@ -1172,7 +1251,7 @@ export default function LiquidityPage() {
         if (last) setBaseTokenMint(last);
       }
     }
-  }, [tab, baseTokenMint]);
+  }, [tab, baseTokenMint, prefillTokenMint]);
 
   useEffect(() => {
     if (tab === "add" && !poolId) {
@@ -1184,7 +1263,26 @@ export default function LiquidityPage() {
   useEffect(() => {
     if (!address || !isConnected) {
       setWalletPools([]);
+      setWalletTokenMints([]);
       return;
+    }
+    if (tab === "init") {
+      connection
+        .getParsedTokenAccountsByOwner(new PublicKey(address), { programId: TOKEN_PROGRAM_ID })
+        .then((res) => {
+          const mints = res.value
+            .map((account) => {
+              const info = account.account.data.parsed.info as {
+                mint: string;
+                tokenAmount: { uiAmount: number | null };
+              };
+              if (!info.tokenAmount.uiAmount || info.tokenAmount.uiAmount <= 0) return null;
+              return info.mint;
+            })
+            .filter((m): m is string => Boolean(m));
+          setWalletTokenMints(mints);
+        })
+        .catch(() => setWalletTokenMints([]));
     }
     if (tab === "add" || tab === "remove" || tab === "burn" || tab === "burnearn") {
       setIsLoadingPools(true);
@@ -1633,6 +1731,7 @@ export default function LiquidityPage() {
             baseTokenDecimals={baseTokenDecimals}
             baseTokenBalance={baseTokenBalance}
             solBalanceInit={solBalanceInit}
+            tokenOptions={tokenOptions}
             isConnected={isConnected}
             isProcessing={isProcessing}
             onInitialize={handleInitializePool}

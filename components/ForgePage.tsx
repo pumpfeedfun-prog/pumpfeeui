@@ -38,9 +38,10 @@ const CREATE_STEPS = [
 
 interface ForgePageProps {
   onNavigate: (id: PageId) => void;
+  onInitializeLiquidity?: (mintAddress: string) => void;
 }
 
-export default function ForgePage({ onNavigate }: ForgePageProps) {
+export default function ForgePage({ onNavigate, onInitializeLiquidity }: ForgePageProps) {
   const { connection, address, isConnected, signAndSendTransaction } = useWallet();
   const { network } = useNetwork();
 
@@ -484,11 +485,15 @@ export default function ForgePage({ onNavigate }: ForgePageProps) {
                       className="launch-btn"
                       style={{ marginTop: 0 }}
                       onClick={() => {
+                        if (createdMintAddress) {
+                          localStorage.setItem("pumpfeed_manage_token", createdMintAddress);
+                          onInitializeLiquidity?.(createdMintAddress);
+                        }
                         setShowModal(false);
                         onNavigate("meteora");
                       }}
                     >
-                      🌊 Add Liquidity
+                      🏊 Initialize Liquidity
                     </button>
                     <button
                       type="button"

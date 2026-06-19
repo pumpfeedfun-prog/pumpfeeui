@@ -2,7 +2,12 @@
 
 import LiquidityPage from "./LiquidityPage";
 
-export default function MeteoraPage() {
+interface MeteoraPageProps {
+  prefillTokenMint?: string | null;
+  onPrefillConsumed?: () => void;
+}
+
+export default function MeteoraPage({ prefillTokenMint, onPrefillConsumed }: MeteoraPageProps) {
   return (
     <div className="pumpfeed-embed">
       <div className="page-wrap wide" style={{ paddingBottom: 24 }}>
@@ -13,7 +18,7 @@ export default function MeteoraPage() {
           <p className="page-sub">DAMM V2 dynamic liquidity management and LP burn dashboard.</p>
         </div>
       </div>
-      <LiquidityPage />
+      <LiquidityPage prefillTokenMint={prefillTokenMint} onPrefillConsumed={onPrefillConsumed} />
     </div>
   );
 }

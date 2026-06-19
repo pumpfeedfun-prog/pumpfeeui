@@ -31,6 +31,7 @@ export default function App() {
   const [page, setPage] = useState<PageId>("feed");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [swapPrefill, setSwapPrefill] = useState("");
+  const [liquidityPrefillMint, setLiquidityPrefillMint] = useState<string | null>(null);
   const [clearToast, setClearToast] = useState(false);
   const isMobile = useMediaQuery("(max-width: 768px)");
 
@@ -103,10 +104,16 @@ export default function App() {
         />
       </div>
       <div className={`page${page === "forge" ? " active" : ""}`}>
-        <ForgePage onNavigate={onNavigate} />
+        <ForgePage
+          onNavigate={onNavigate}
+          onInitializeLiquidity={(mint) => setLiquidityPrefillMint(mint)}
+        />
       </div>
       <div className={`page${page === "meteora" ? " active" : ""}`}>
-        <MeteoraPage />
+        <MeteoraPage
+          prefillTokenMint={liquidityPrefillMint}
+          onPrefillConsumed={() => setLiquidityPrefillMint(null)}
+        />
       </div>
       <div className={`page${page === "swap" ? " active" : ""}`}>
         <SwapPage prefillSymbol={swapPrefill} />
