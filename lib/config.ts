@@ -21,6 +21,9 @@ function getAppOrigin(): string {
   return "";
 }
 
+const PUBLIC_DEVNET_RPC = "https://api.devnet.solana.com";
+const PUBLIC_MAINNET_RPC = "https://api.mainnet-beta.solana.com";
+
 /** Direct Helius/public RPC URLs (exposes keys if NEXT_PUBLIC_* — only when proxy is off or fallback). */
 export function getDirectRpcUrl(network: Network): string {
   if (network === "devnet") {
@@ -28,16 +31,28 @@ export function getDirectRpcUrl(network: Network): string {
     if (k) return "https://devnet.helius-rpc.com/?api-key=" + k;
     const g = extractApiKey(process.env.NEXT_PUBLIC_HELIUS_API_KEY);
     if (g) return "https://devnet.helius-rpc.com/?api-key=" + g;
-    return process.env.NEXT_PUBLIC_RPC_URL_DEVNET || "https://api.devnet.solana.com";
+    return process.env.NEXT_PUBLIC_RPC_URL_DEVNET || PUBLIC_DEVNET_RPC;
   }
   const k = extractApiKey(process.env.NEXT_PUBLIC_HELIUS_API_KEY_MAINNET);
   if (k) return "https://mainnet.helius-rpc.com/?api-key=" + k;
   const g = extractApiKey(process.env.NEXT_PUBLIC_HELIUS_API_KEY);
   if (g) return "https://mainnet.helius-rpc.com/?api-key=" + g;
-  return process.env.NEXT_PUBLIC_RPC_URL_MAINNET || "https://api.mainnet-beta.solana.com";
+  return process.env.NEXT_PUBLIC_RPC_URL_MAINNET || PUBLIC_MAINNET_RPC;
+}
+
+/**
+ * Devnet: bypass the serverless /api/rpc proxy when the browser has a dedicated RPC URL
+ * (Helius or custom). Avoids Vercel FUNCTION_INVOCATION_TIMEOUT on heavy devnet reads.
+ * Mainnet always prefers the proxy so server-side HELIUS_API_KEY stays private.
+ */
+function shouldUseDirectDevnetRpc(): boolean {
+  return getDirectRpcUrl("devnet") !== PUBLIC_DEVNET_RPC;
 }
 
 export function getRpcUrl(network: Network): string {
+  if (network === "devnet" && shouldUseDirectDevnetRpc()) {
+    return getDirectRpcUrl("devnet");
+  }
   if (useApiProxy()) {
     const origin = getAppOrigin();
     if (origin) {
@@ -59,10 +74,14 @@ function toWsUrl(httpUrl: string): string {
  */
 export function getWsRpcUrl(network: Network): string {
   const direct = getDirectRpcUrl(network);
-  if (direct.includes("/api/rpc")) {
-    return network === "devnet"
-      ? "wss://api.devnet.solana.com"
-      : "wss://api.mainnet-beta.solana.com";
+
+  // Prefer Helius/custom websocket when a non-public direct RPC is configured.
+  if (direct.includes("helius-rpc.com") || (network === "devnet" && direct !== PUBLIC_DEVNET_RPC)) {
+    return toWsUrl(direct);
+  }
+
+  if (useApiProxy() && getAppOrigin()) {
+    return network === "devnet" ? "wss://api.devnet.solana.com" : "wss://api.mainnet-beta.solana.com";
   }
   return toWsUrl(direct);
 }

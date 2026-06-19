@@ -8,6 +8,7 @@ import { solana, solanaDevnet } from "@reown/appkit/networks";
 import { useNetwork } from "./NetworkContext";
 import { Connection, VersionedTransaction } from "@solana/web3.js";
 import { getRpcUrl, getWsRpcUrl } from "@/lib/config";
+import { getReownProjectId, getReownProjectIdIssue } from "@/lib/reown-config";
 import { trackWalletConnect, trackWalletDisconnect } from "@/lib/analytics";
 
 interface WalletContextType {
@@ -23,17 +24,12 @@ interface WalletContextType {
 
 const WalletContext = createContext<WalletContextType | undefined>(undefined);
 
-const projectId = process.env.NEXT_PUBLIC_REOWN_PROJECT_ID || "";
+const projectId = getReownProjectId();
 
 if (typeof window !== "undefined") {
-  if (!projectId) {
-    console.warn(
-      "[PumpFeed] WalletConnect 401: NEXT_PUBLIC_REOWN_PROJECT_ID is missing. Add it to .env (get a project ID at cloud.reown.com)."
-    );
-  } else if (projectId.startsWith("jup_")) {
-    console.error(
-      "[PumpFeed] WalletConnect 401: NEXT_PUBLIC_REOWN_PROJECT_ID looks like a Jupiter API key (jup_*). Use a Reown project ID from cloud.reown.com instead."
-    );
+  const reownIssue = getReownProjectIdIssue();
+  if (reownIssue) {
+    console.error(`[PumpFeed] WalletConnect config error: ${reownIssue}`);
   }
 }
 
@@ -51,6 +47,11 @@ function createNetworkConfig() {
     ] as [typeof solana & { rpcUrls: { default: { http: [string, ...string[]] } } }, typeof solanaDevnet & { rpcUrls: { default: { http: [string, ...string[]] } } }],
     defaultNetwork: { ...solana, rpcUrls: { default: { http: [getRpcUrl("mainnet-beta")] as [string, ...string[]] } } },
     projectId,
+    features: {
+      analytics: false,
+      email: false,
+      socials: false as const,
+    },
     metadata: {
       name: "PumpFeed",
       description: "Deploy, burn, and trend on Solana — Meteora-powered launchpad",

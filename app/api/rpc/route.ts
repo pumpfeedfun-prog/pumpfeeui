@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { getHeliusUpstreamRpcUrl } from "@/lib/server/secrets";
+import { postJsonRpcWithFallbacks } from "@/lib/server/rpc-upstream";
 import { checkMemoryRateLimit, getClientIp } from "@/lib/server/rate-limit";
 import type { Network } from "@/lib/config";
 
@@ -41,29 +41,7 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "Invalid JSON-RPC body" }, { status: 400 });
   }
 
-  const upstream = getHeliusUpstreamRpcUrl(networkParam as Network);
-  let upstreamRes = await fetch(upstream, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: bodyText,
-  });
-
-  // If configured Helius upstream rejects auth, fall back to public RPC.
-  if (
-    (upstreamRes.status === 401 || upstreamRes.status === 403) &&
-    upstream.includes("helius-rpc.com")
-  ) {
-    const publicRpc =
-      networkParam === "devnet"
-        ? "https://api.devnet.solana.com"
-        : "https://api.mainnet-beta.solana.com";
-    upstreamRes = await fetch(publicRpc, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: bodyText,
-    });
-  }
-
+  const upstreamRes = await postJsonRpcWithFallbacks(networkParam as Network, bodyText);
   const outText = await upstreamRes.text();
   return new Response(outText, {
     status: upstreamRes.status,
