@@ -104,6 +104,7 @@ export async function confirmTransactionWithTimeout(
           if (
             status.confirmationStatus === "confirmed" ||
             status.confirmationStatus === "finalized" ||
+            status.confirmationStatus === "processed" ||
             (status.confirmations != null && status.confirmations > 0)
           ) {
             return { value: { err: null } };
@@ -139,16 +140,6 @@ export async function confirmTransactionWithTimeout(
     );
   };
 
-  try {
-    return await connection.confirmTransaction(signature, "confirmed");
-  } catch (error: unknown) {
-    const err = error as { name?: string; message?: string };
-    if (
-      err.name === "TransactionExpiredTimeoutError" ||
-      err.message?.includes("timeout")
-    ) {
-      return waitForConfirmationByPolling();
-    }
-    throw error;
-  }
+  // Prefer HTTP polling — /api/rpc proxy has no websocket and public devnet WS is often down.
+  return waitForConfirmationByPolling();
 }

@@ -188,6 +188,7 @@ export default function ForgePage({ onNavigate }: ForgePageProps) {
       setModalStep(6);
       const tokenTx = await createBatchedTransaction(connection, result.instructions, payer, undefined, network);
       tokenTx.sign([result.mintKeypair]);
+      setModalStep(7);
       const tokenSig = await signAndSendTransaction(tokenTx);
       if (!tokenSig) throw new Error("Token creation failed");
 
@@ -201,13 +202,14 @@ export default function ForgePage({ onNavigate }: ForgePageProps) {
         createdAt: Date.now(),
       });
 
-      setModalStep(7);
+      setCreatedMintAddress(mintAddress);
+      setCreatedTxSignature(tokenSig);
+      trackTokenCreationComplete();
+
+      setModalStep(8);
       const tokenConf = await confirmTransactionWithTimeout(connection, tokenSig, network);
       if (tokenConf.value.err) throw new Error("Token creation rejected on-chain");
 
-      trackTokenCreationComplete();
-      setCreatedMintAddress(mintAddress);
-      setCreatedTxSignature(tokenSig);
       setModalSuccess(true);
       setDeployLabel(`✅ DEPLOYED! $${tokenSymbol} IS LIVE`);
     } catch (e) {
@@ -502,9 +504,15 @@ export default function ForgePage({ onNavigate }: ForgePageProps) {
             ) : (
               <>
                 <h3 style={{ marginBottom: 16 }}>Deploying…</h3>
+                <p style={{ fontSize: 12, color: "var(--text2)", marginBottom: 12 }}>
+                  Keep this window open{modalStep === 7 ? " — approve the token transaction in your wallet" : ""}.
+                </p>
                 {CREATE_STEPS.map((s, i) => (
-                  <div key={s} className={`progress-step${i < modalStep ? " done" : ""}${i === modalStep ? " active" : ""}`}>
-                    {i < modalStep ? "✓" : i === modalStep ? "→" : "○"} {s}
+                  <div
+                    key={s}
+                    className={`progress-step${modalStep > i + 1 ? " done" : ""}${modalStep === i + 1 ? " active" : ""}`}
+                  >
+                    {modalStep > i + 1 ? "✓" : modalStep === i + 1 ? "→" : "○"} {s}
                   </div>
                 ))}
               </>
