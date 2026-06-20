@@ -133,7 +133,7 @@ export const PLATFORM_FEES = {
 };
 
 export function getBotUrl(): string {
-  return process.env.NEXT_PUBLIC_BOT_URL || "https://bot.tokenclub.fun";
+  return process.env.NEXT_PUBLIC_BOT_URL || "https://bot.pumpfeed.fun";
 }
 
 export const PLATFORM_FEES_DISPLAY = {
